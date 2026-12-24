@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Kalendar Akademik Interaktif IPGM 2026/2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --blue-50: #f0f9ff;
+    --blue-100: #e0f2fe;
+    --blue-200: #bae6fd;
+    --blue-300: #7dd3fc;
+    --blue-400: #38bdf8;
+    --blue-500: #0ea5e9;
+    --blue-600: #0284c7;
+    --blue-700: #0369a1;
+
+    --pink-50: #fdf2f8;
+    --pink-100: #fce7f3;
+    --pink-200: #fbcfe8;
+    --pink-300: #f9a8d4;
+    --pink-400: #f472b6;
+    --pink-500: #ec4899;
+    --pink-600: #db2777;
+    --pink-700: #be185d;
+
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body { overflow-x: hidden; width: 100%; }
+
+  body {
+    background: linear-gradient(135deg, #e0f2fe 0%, #f5f3ff 45%, #fce7f3 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 50px;
+    min-height: 100vh;
+  }
+
+  /* 3D Typography */
+  .text-3d-hero {
+    font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    color: #ffffff;
+    letter-spacing: 0.01em;
+    text-shadow:
+      0 1px 0 #bae6fd,
+      0 2px 0 #7dd3fc,
+      0 3px 0 #38bdf8,
+      0 4px 0 #0284c7,
+      0 6px 14px rgba(3, 105, 161, 0.35);
+  }
+  .text-3d-blue {
+    font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    color: var(--blue-600);
+    text-shadow: 0 1px 0 #bae6fd, 0 2px 0 #e0f2fe, 0 3px 6px rgba(14, 165, 233, 0.22);
+  }
+  .text-3d-pink {
+    font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    color: var(--pink-600);
+    text-shadow: 0 1px 0 #fbcfe8, 0 2px 0 #fce7f3, 0 3px 6px rgba(236, 72, 153, 0.22);
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(125deg, #38bdf8 0%, #818cf8 48%, #f472b6 100%);
+    color: #fff;
+    padding: 22px 18px 26px;
+    border-bottom: 4px solid #fbcfe8;
+    box-shadow: 0 10px 28px rgba(236, 72, 153, 0.18), 0 6px 0 rgba(14, 165, 233, 0.18);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before, .header::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.16);
+    pointer-events: none;
+  }
+  .header::before { width: 220px; height: 220px; top: -80px; right: -40px; }
+  .header::after { width: 150px; height: 150px; bottom: -60px; left: 8%; }
+
+  .header-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-icon {
+    width: 56px; height: 56px; border-radius: 17px;
+    background: linear-gradient(145deg, #ffffff, #e0f2fe);
+    border: 3px solid #fbcfe8;
+    box-shadow: 0 5px 0 #f472b6, 0 10px 18px rgba(190, 24, 93, 0.22);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; flex-shrink: 0;
+  }
+  .brand h1 {
+    font-size: 1.7rem; font-weight: 700; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; line-height: 1.2;
+  }
+  .badge-update {
+    background: linear-gradient(135deg, #fff1f2, #fce7f3);
+    border: 2px solid #f9a8d4;
+    color: var(--pink-700);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.68rem; padding: 3px 10px; border-radius: 999px; font-weight: 800; letter-spacing: 0.04em;
+    box-shadow: 0 3px 0 #f472b6; text-shadow: none;
+  }
+  .brand-sub { font-size: 0.84rem; color: #f0f9ff; margin-top: 5px; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+  .brand-owner {
+    display: inline-block; font-size: 0.75rem; color: #fff;
+    background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.45);
+    padding: 2px 10px; border-radius: 999px; margin-top: 6px; font-weight: 700;
+  }
+
+  .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+
+  /* 3D Buttons */
+  .btn-3d {
+    border: none; cursor: pointer; font-weight: 700; border-radius: 13px;
+    padding: 9px 15px; font-size: 0.84rem; min-height: 40px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .btn-3d:hover { transform: translateY(-2px); }
+  .btn-3d:active { transform: translateY(3px); }
+
+  .btn-pink-3d {
+    background: linear-gradient(180deg, #f472b6, #ec4899);
+    color: #fff; border: 2px solid #fbcfe8;
+    box-shadow: 0 5px 0 #be185d, 0 8px 15px rgba(190, 24, 93, 0.25);
+  }
+  .btn-pink-3d:active { box-shadow: 0 2px 0 #be185d; }
+
+  .btn-blue-3d {
+    background: linear-gradient(180deg, #38bdf8, #0ea5e9);
+    color: #fff; border: 2px solid #bae6fd;
+    box-shadow: 0 5px 0 #0369a1, 0 8px 15px rgba(3, 105, 161, 0.22);
+  }
+  .btn-blue-3d:active { box-shadow: 0 2px 0 #0369a1; }
+
+  .btn-white-3d {
+    background: #ffffff; color: var(--blue-700); border: 2px solid #bae6fd; box-shadow: 0 4px 0 #7dd3fc;
+  }
+  .btn-white-3d:active { box-shadow: 0 1px 0 #7dd3fc; }
+
+  .btn-peribadi-toggle {
+    border: 2px solid #5eead4; background: #f0fdfa; color: #0f766e;
+    padding: 7px 13px; min-height: 40px; border-radius: 11px; font-size: 0.82rem; font-weight: 800;
+    cursor: pointer; box-shadow: 0 3px 0 #99f6e4; transition: all 0.15s;
+  }
+  .btn-peribadi-toggle.active {
+    background: linear-gradient(135deg, #14b8a6, #0d9488); color: #fff; border-color: #99f6e4; box-shadow: 0 3px 0 #115e59;
+  }
+
+  .sync-pill {
+    font-size: 0.78rem; font-weight: 700; padding: 8px 13px; min-height: 40px; border-radius: 999px;
+    background: rgba(255,255,255,0.94); border: 2px solid #bae6fd; color: var(--blue-700);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    box-shadow: 0 4px 0 rgba(2, 132, 199, 0.35);
+  }
+  .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; display: inline-block; box-shadow: 0 0 6px #10b981; }
+
+  /* Container */
+  .container { max-width: 1240px; margin: 20px auto; padding: 0 14px; }
+
+  /* 3D Cards */
+  .card-3d {
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px; border: 2px solid var(--blue-200);
+    box-shadow: 0 6px 0 var(--blue-200), 0 12px 24px rgba(56, 189, 248, 0.12);
+    padding: 16px 18px; margin-bottom: 20px;
+  }
+  .card-3d-pink {
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px; border: 2px solid var(--pink-200);
+    box-shadow: 0 6px 0 var(--pink-200), 0 12px 24px rgba(244, 114, 182, 0.14);
+    padding: 16px 18px; margin-bottom: 20px;
+  }
+
+  /* Today Banner */
+  .today-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .today-title { font-size: 1.08rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .date-pill-badge {
+    background: linear-gradient(135deg, var(--pink-100), var(--blue-100));
+    color: var(--pink-700); border: 1.5px solid var(--pink-300);
+    padding: 3px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+  }
+  .date-picker-wrap { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; }
+  .date-picker-wrap input {
+    padding: 6px 10px; border: 2px solid var(--blue-200); border-radius: 10px;
+    font-size: 0.82rem; color: var(--blue-700); font-weight: 600; background: #fff; min-height: 36px;
+  }
+
+  .today-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .today-box-blue {
+    background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);
+    border: 2px solid var(--blue-200); border-radius: 15px; padding: 13px; box-shadow: 0 4px 0 var(--blue-100);
+  }
+  .today-box-pink {
+    background: linear-gradient(180deg, #fdf2f8 0%, #ffffff 100%);
+    border: 2px solid var(--pink-200); border-radius: 15px; padding: 13px; box-shadow: 0 4px 0 var(--pink-100);
+  }
+  .today-box-blue h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--blue-700); margin-bottom: 9px; font-weight: 800; }
+  .today-box-pink h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--pink-700); margin-bottom: 9px; font-weight: 800; }
+
+  .mini-ev {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 11px; background: #fff; border-radius: 11px;
+    border: 1.5px solid #e2e8f0; margin-bottom: 7px; cursor: pointer; font-size: 0.82rem;
+  }
+  .mini-ev:hover { border-color: var(--pink-300); box-shadow: 0 3px 0 var(--pink-100); }
+  .mini-ev:last-child { margin-bottom: 0; }
+
+  /* Controls Bar */
+  .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .tab-group {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    background: linear-gradient(135deg, var(--blue-100), var(--pink-100));
+    padding: 5px; border-radius: 14px; border: 1.5px solid var(--blue-200);
+  }
+  .tab-btn {
+    border: none; background: transparent; padding: 8px 14px; min-height: 38px; border-radius: 10px;
+    font-size: 0.83rem; font-weight: 700; color: #475569; cursor: pointer;
+  }
+  .tab-btn.active {
+    background: linear-gradient(180deg, #ffffff, #f0f9ff);
+    color: var(--pink-600); box-shadow: 0 3px 0 var(--pink-300); border: 1.5px solid var(--pink-200);
+  }
+
+  .filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .input-ctrl, .select-ctrl {
+    padding: 8px 12px; min-height: 40px; border: 2px solid var(--blue-200); border-radius: 11px;
+    font-size: 0.84rem; background: #fff; color: var(--text); font-weight: 600;
+  }
+  .input-ctrl:focus, .select-ctrl:focus { outline: none; border-color: var(--pink-400); }
+
+  .kump-toggle {
+    display: inline-flex; border: 2px solid var(--pink-300); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 3px 0 var(--pink-200); min-height: 40px;
+  }
+  .kump-btn { border: none; background: #fff; padding: 7px 13px; font-size: 0.82rem; font-weight: 700; cursor: pointer; color: var(--pink-700); }
+  .kump-btn.active { background: linear-gradient(135deg, var(--blue-500), var(--pink-500)); color: #fff; }
+  .chk-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; color: var(--blue-700); cursor: pointer; min-height: 36px; }
+
+  /* Semester Pills & Accordion Controls */
+  .sem-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .sem-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sem-pill {
+    border: 2px solid var(--blue-200); background: #fff; color: var(--blue-700);
+    padding: 8px 14px; min-height: 38px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 0 var(--blue-200);
+  }
+  .sem-pill.active {
+    background: linear-gradient(135deg, #38bdf8, #f472b6);
+    color: #fff; border-color: #fbcfe8; box-shadow: 0 4px 0 #db2777;
+  }
+
+  .acc-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .btn-sm-outline {
+    background: #fff; border: 2px solid var(--pink-200); color: var(--pink-700);
+    padding: 6px 12px; min-height: 36px; border-radius: 10px; font-size: 0.78rem; font-weight: 700;
+    cursor: pointer; box-shadow: 0 3px 0 var(--pink-100);
+  }
+  .count-pill {
+    background: linear-gradient(135deg, var(--blue-100), var(--pink-100));
+    border: 1.5px solid var(--blue-300); color: var(--blue-700);
+    font-size: 0.78rem; font-weight: 800; padding: 6px 12px; border-radius: 999px;
+  }
+
+  /* Month Accordion 3D */
+  .month-acc {
+    background: #ffffff; border: 2px solid var(--blue-200); border-radius: 18px;
+    margin-bottom: 14px; overflow: hidden;
+    box-shadow: 0 5px 0 var(--blue-200), 0 8px 18px rgba(14, 165, 233, 0.08);
+  }
+  .month-acc.open {
+    border-color: var(--pink-300);
+    box-shadow: 0 5px 0 var(--pink-200), 0 10px 22px rgba(244, 114, 182, 0.14);
+  }
+  .month-acc-header {
+    width: 100%; border: none;
+    background: linear-gradient(90deg, #f0f9ff 0%, #ffffff 55%, #fdf2f8 100%);
+    padding: 14px 16px; min-height: 54px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: left;
+  }
+  .month-acc.open .month-acc-header {
+    background: linear-gradient(90deg, #e0f2fe 0%, #fce7f3 100%);
+    border-bottom: 2px solid var(--pink-200);
+  }
+  .month-acc-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .month-acc-title { font-size: 1.05rem; }
+  .badge-now {
+    background: linear-gradient(135deg, #ec4899, #f472b6);
+    color: #fff; font-size: 0.68rem; font-weight: 800;
+    padding: 3px 9px; border-radius: 999px; box-shadow: 0 2px 0 #be185d;
+  }
+  .month-acc-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .month-count {
+    background: #fff; border: 1.5px solid var(--blue-300); color: var(--blue-700);
+    font-size: 0.74rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+  }
+  .month-acc.open .month-count { background: var(--pink-500); border-color: var(--pink-300); color: #fff; }
+  .chev {
+    width: 28px; height: 28px; border-radius: 50%; background: #fff; border: 1.5px solid var(--blue-200);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; color: var(--blue-600); transition: transform 0.2s;
+  }
+  .month-acc.open .chev { transform: rotate(180deg); background: var(--pink-100); border-color: var(--pink-300); color: var(--pink-600); }
+  .month-acc-body { display: none; }
+  .month-acc.open .month-acc-body { display: block; }
+
+  /* Desktop Table */
+  table.ev-table { width: 100%; border-collapse: collapse; }
+  table.ev-table th {
+    background: linear-gradient(90deg, #0284c7 0%, #7c3aed 50%, #db2777 100%);
+    color: #fff; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 11px 14px; text-align: left;
+  }
+  table.ev-table td { padding: 12px 14px; border-bottom: 1.5px solid #f1f5f9; font-size: 0.85rem; vertical-align: middle; }
+  table.ev-table tr:last-child td { border-bottom: none; }
+  table.ev-table tbody tr { cursor: pointer; transition: background 0.12s; }
+  table.ev-table tbody tr:hover { background: #fdf2f8; }
+  table.ev-table tbody tr.is-today { background: #e0f2fe; }
+
+  .jenis-badge {
+    display: inline-block; padding: 4px 9px; border-radius: 8px;
+    font-size: 0.72rem; font-weight: 800; white-space: nowrap; border: 1.5px solid transparent;
+  }
+  .cat-kuliah { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+  .cat-cuti { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
+  .cat-exam { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+  .cat-praktikum { background: #f3e8ff; color: #7e22ce; border-color: #d8b4fe; }
+  .cat-pentadbiran { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+  .cat-hep { background: #d1fae5; color: #047857; border-color: #6ee7b7; }
+  .cat-senat { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+  .cat-peribadi { background: #ccfbf1; color: #0f766e; border-color: #2dd4bf; }
+
+  .st-bersemuka { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .st-online { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+  .st-batal { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+
+  .row-actions { display: flex; align-items: center; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+  .btn-xs {
+    border: none; padding: 7px 11px; min-height: 34px; border-radius: 8px;
+    font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .btn-edit { background: #fce7f3; color: #be185d; border: 1.5px solid #f9a8d4; box-shadow: 0 2px 0 #fbcfe8; }
+  .btn-gcal { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; box-shadow: 0 2px 0 #0369a1; }
+  .btn-ics { background: #f0f9ff; color: #0369a1; border: 1.5px solid #7dd3fc; box-shadow: 0 2px 0 #bae6fd; }
+  .btn-del { background: #fff1f2; color: #be123c; border: 1.5px solid #fda4af; box-shadow: 0 2px 0 #fecdd3; }
+  .btn-att { background: linear-gradient(180deg, #34d399, #10b981); color: #fff; box-shadow: 0 2px 0 #047857; }
+
+  /* Class Schedule Grid */
+  .cls-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; margin-top: 12px; }
+  .cls-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+    border: 2px solid var(--blue-200); border-radius: 16px; padding: 14px;
+    box-shadow: 0 5px 0 var(--blue-100);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .cls-day-pill {
+    display: inline-block; background: linear-gradient(135deg, var(--blue-500), var(--pink-500));
+    color: #fff; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+  }
+  .cls-time { font-size: 0.78rem; font-weight: 700; color: var(--pink-700); }
+  .cls-title { font-size: 0.96rem; font-weight: 800; color: var(--blue-700); margin-top: 4px; }
+  .cls-meta { font-size: 0.8rem; color: var(--muted); }
+
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat-box {
+    background: #fff; border: 2px solid var(--blue-200); border-radius: 14px; padding: 10px 12px; text-align: center;
+    box-shadow: 0 4px 0 var(--blue-100);
+  }
+  .stat-num { font-family: 'Fredoka', sans-serif; font-size: 1.45rem; color: var(--pink-600); }
+  .stat-lbl { font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+
+  /* Monthly Calendar View */
+  .cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 8px; }
+  .cal-nav h3 { font-size: 1.2rem; text-align: center; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .cal-dow {
+    text-align: center; font-size: 0.76rem; font-weight: 800; color: var(--pink-700);
+    background: var(--pink-50); padding: 6px 0; border-radius: 8px; border: 1px solid var(--pink-200);
+  }
+  .cal-cell {
+    min-height: 82px; border: 2px solid var(--blue-100); border-radius: 12px; padding: 6px;
+    background: #fff; cursor: pointer; display: flex; flex-direction: column; gap: 3px; overflow: hidden;
+  }
+  .cal-cell.today { border: 2.5px solid var(--pink-500); background: linear-gradient(180deg, #fdf2f8, #fff); }
+  .cal-cell.empty { background: rgba(240,249,255,0.45); cursor: default; border-color: transparent; }
+  .cal-day-num { font-size: 0.8rem; font-weight: 800; color: var(--blue-700); }
+  .cal-dot-bar { font-size: 0.66rem; font-weight: 700; padding: 2px 5px; border-radius: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-mob-dots { display: none; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+  .cal-mob-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pink-500); }
+
+  /* 13-Month Overview */
+  .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+  .mini-month { background: #fff; border: 2px solid var(--blue-200); border-radius: 16px; padding: 13px; box-shadow: 0 5px 0 var(--blue-100); }
+  .mini-month-title { font-size: 0.94rem; margin-bottom: 9px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+  .mini-month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 0.72rem; }
+  .mini-day { padding: 5px 2px; border-radius: 7px; cursor: pointer; font-weight: 600; }
+  .mini-day.has-ev { background: var(--blue-100); color: var(--blue-700); font-weight: 800; }
+  .mini-day.is-today { background: linear-gradient(135deg, var(--pink-500), var(--blue-500)); color: #fff; font-weight: 800; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 22px; width: 100%; max-width: 560px;
+    max-height: 90vh; overflow-y: auto; padding: 20px;
+    border: 3px solid var(--pink-200);
+    box-shadow: 0 8px 0 var(--blue-200), 0 24px 48px rgba(15, 23, 42, 0.25);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+  .modal-head h3 { font-size: 1.1rem; }
+  .close-btn {
+    border: 2px solid var(--pink-200); background: var(--pink-50); color: var(--pink-700);
+    width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-weight: 800; flex-shrink: 0;
+  }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: var(--blue-700); }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 9px 11px; min-height: 42px; border: 2px solid var(--blue-200); border-radius: 11px; font-size: 0.9rem;
+  }
+  .form-row textarea { min-height: 76px; resize: vertical; }
+  .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+  .ganti-box {
+    background: #fff1f2; border: 2px solid #fda4af; border-radius: 14px; padding: 12px; margin-bottom: 12px;
+  }
+
+  /* Footer */
+  .footer {
+    max-width: 1240px; margin: 26px auto 0; padding: 16px;
+    text-align: center; font-size: 0.78rem; color: var(--muted);
+    background: rgba(255,255,255,0.86); border-radius: 18px; border: 2px solid var(--pink-200);
+    box-shadow: 0 5px 0 var(--blue-100);
+  }
+  .footer strong { color: var(--pink-700); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, #0284c7, #db2777);
+    color: #fff; font-weight: 700; text-align: center;
+    padding: 11px 18px; border-radius: 14px; font-size: 0.84rem;
+    box-shadow: 0 6px 18px rgba(219, 39, 119, 0.35);
+    display: none; z-index: 1000; max-width: 92vw;
+  }
+  .toast.show { display: block; }
+
+  /* RESPONSIVE MOBILE (TELEFON <= 768px) */
+  @media (max-width: 768px) {
+    .header { padding: 16px 14px 20px; }
+    .brand { align-items: flex-start; }
+    .brand-icon { width: 46px; height: 46px; font-size: 22px; border-radius: 14px; }
+    .brand h1 { font-size: 1.28rem; }
+    .header-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .header-actions .sync-pill { grid-column: 1 / -1; width: 100%; }
+    .header-actions .btn-3d { width: 100%; font-size: 0.8rem; padding: 8px 10px; }
+
+    .container { padding: 0 10px; margin-top: 14px; }
+    .card-3d, .card-3d-pink { padding: 14px; border-radius: 16px; }
+
+    .tab-group { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .tab-btn { padding: 8px 4px; font-size: 0.78rem; text-align: center; }
+    .filter-group { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kump-toggle { grid-column: 1 / -1; width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    .btn-peribadi-toggle { grid-column: 1 / -1; width: 100%; }
+    .input-ctrl { grid-column: 1 / -1; width: 100%; }
+    .select-ctrl { width: 100%; }
+    .chk-label { justify-content: flex-start; font-size: 0.8rem; }
+
+    .sem-pills { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .sem-pill { text-align: center; padding: 8px 8px; font-size: 0.78rem; }
+    .acc-actions { width: 100%; justify-content: space-between; }
+
+    table.ev-table, table.ev-table tbody, table.ev-table tr, table.ev-table td { display: block; width: 100%; }
+    table.ev-table thead { display: none; }
+    table.ev-table tbody { padding: 10px; background: #f8fafc; }
+    table.ev-table tbody tr {
+      background: #ffffff; border: 1.5px solid var(--blue-200); border-radius: 14px;
+      padding: 12px; margin-bottom: 10px; box-shadow: 0 3px 0 var(--blue-100);
+    }
+    table.ev-table tbody tr.is-today { border-color: var(--pink-400); background: #fdf2f8; box-shadow: 0 3px 0 var(--pink-200); }
+    table.ev-table tbody tr:last-child { margin-bottom: 0; }
+    table.ev-table td { padding: 3px 0; border-bottom: none; }
+    table.ev-table td.td-date {
+      font-size: 0.82rem; margin-top: 4px; padding: 5px 9px; background: var(--blue-50); border-radius: 8px; display: inline-block;
+    }
+    table.ev-table td.td-note { margin-top: 4px; font-size: 0.78rem; }
+    table.ev-table td.td-actions { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--pink-200); }
+    .row-actions { justify-content: flex-start; }
+    .row-actions .btn-xs { flex: 1; text-align: center; }
+
+    .cal-grid { gap: 4px; }
+    .cal-cell { min-height: 58px; padding: 4px; border-radius: 9px; }
+    .cal-dot-bar { display: none; }
+    .cal-mob-dots { display: flex; }
+    .cal-nav h3 { font-size: 1rem; }
+    .cal-nav .btn-3d { padding: 6px 10px; font-size: 0.76rem; }
+
+    .form-2col { grid-template-columns: 1fr; }
+    .mini-ev { flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">📅</div>
+      <div>
+        <h1 class="text-3d-hero">Kalendar Akademik IPGM 2026/2027 <span class="badge-update">KEMAS KINI NOV 2026</span></h1>
+        <div class="brand-sub">PPISMP &amp; PISMP • Mesyuarat Senat IPG Kali Ke-81 • Kementerian Pendidikan Malaysia</div>
+        <div class="brand-owner">✨ Pn Nur Marjana Zabidi</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="sync-pill" id="syncBtn" onclick="loadFromServer(true)" title="Klik untuk muat semula data terkini">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">Menyambung Supabase...</span>
+      </button>
+      <button class="btn-3d btn-pink-3d" onclick="openFormModal(null)">＋ Tambah Aktiviti</button>
+      <button class="btn-3d btn-white-3d" onclick="exportAllIcs()">⬇ Eksport .ICS</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Today Banner -->
+  <div class="card-3d-pink">
+    <div class="today-top">
+      <div class="today-title text-3d-pink">
+        🌸 Tarikh Penting Hari Ini &amp; 14 Hari Akan Datang
+        <span class="date-pill-badge" id="todayDisplay"></span>
+      </div>
+      <div class="date-picker-wrap">
+        <label for="simDate">Semak Tarikh:</label>
+        <input type="date" id="simDate" onchange="onSimDateChange()">
+        <button class="btn-sm-outline" onclick="resetSimDate()">Hari Ini</button>
+      </div>
+    </div>
+    <div class="today-grid">
+      <div class="today-box-blue">
+        <h4>💙 Sedang Berlangsung Hari Ini</h4>
+        <div id="todayOngoing"></div>
+      </div>
+      <div class="today-box-pink">
+        <h4>🩷 Akan Datang (14 Hari)</h4>
+        <div id="todayUpcoming"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation & Filters -->
+  <div class="card-3d controls">
+    <div class="tab-group">
+      <button class="tab-btn active" id="tabList" onclick="switchView('list')">📋 Jadual</button>
+      <button class="tab-btn" id="tabMonth" onclick="switchView('month')">🗓 Bulanan</button>
+      <button class="tab-btn" id="tabYear" onclick="switchView('year')">📆 13 Bulan</button>
+      <button class="tab-btn" id="tabClasses" onclick="switchView('classes')">🏫 Jadual Kelas</button>
+    </div>
+    <div class="filter-group" id="calFiltersWrap">
+      <div class="kump-toggle">
+        <button class="kump-btn" id="btnKumpA" onclick="setKumpulan('A')">Kumpulan A</button>
+        <button class="kump-btn active" id="btnKumpB" onclick="setKumpulan('B')">Kumpulan B</button>
+      </div>
+      <button class="btn-peribadi-toggle" id="btnPeribadiQuick" onclick="togglePeribadiQuick()">⭐ Jadual Peribadi</button>
+      <input type="text" class="input-ctrl" id="searchInput" placeholder="🔍 Cari aktiviti..." oninput="renderAll()">
+      <select class="select-ctrl" id="catFilter" onchange="onCatFilterChange()">
+        <option value="ALL">Semua Kategori</option>
+        <option value="peribadi">⭐ Peribadi (Jadual Sendiri)</option>
+        <option value="kuliah">Kuliah / Tutorial</option>
+        <option value="cuti">Cuti Semester</option>
+        <option value="exam">Peperiksaan / Ulangkaji</option>
+        <option value="praktikum">Praktikum / PBS / Internship</option>
+        <option value="pentadbiran">PPK / Pentadbiran</option>
+        <option value="hep">HEP / Aktiviti Sokongan</option>
+        <option value="senat">Mesyuarat Senat</option>
+      </select>
+      <label class="chk-label">
+        <input type="checkbox" id="umumOnly" onchange="renderAll()"> Utama Sahaja
+      </label>
+    </div>
+  </div>
+
+  <!-- View 1: Accordion List by Semester & Month -->
+  <div id="viewList">
+    <div class="sem-bar">
+      <div class="sem-pills">
+        <button class="sem-pill" id="semBtn1" onclick="setSemester('1')">Sem I (Ogos–Dis 2026)</button>
+        <button class="sem-pill" id="semBtn2" onclick="setSemester('2')">Sem II (Jan–Mei 2027)</button>
+        <button class="sem-pill" id="semBtn3" onclick="setSemester('3')">Sem III (Jun–Jul 2027)</button>
+        <button class="sem-pill" id="semBtnALL" onclick="setSemester('ALL')">Semua Semester</button>
+      </div>
+      <div class="acc-actions">
+        <button class="btn-sm-outline" onclick="toggleAllAccordions(true)">Buka Semua</button>
+        <button class="btn-sm-outline" onclick="toggleAllAccordions(false)">Tutup Semua</button>
+        <span class="count-pill" id="totalCountPill">0 aktiviti</span>
+      </div>
+    </div>
+    <div id="accordionContainer"></div>
+  </div>
+
+  <!-- View 2: Monthly Calendar -->
+  <div id="viewMonth" style="display:none;">
+    <div class="card-3d">
+      <div class="cal-nav">
+        <button class="btn-3d btn-white-3d" onclick="changeCalMonth(-1)">◀ Sebelum</button>
+        <h3 class="text-3d-pink" id="calMonthTitle"></h3>
+        <button class="btn-3d btn-white-3d" onclick="changeCalMonth(1)">Seterusnya ▶</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+  </div>
+
+  <!-- View 3: 13-Month Overview -->
+  <div id="viewYear" style="display:none;">
+    <div class="year-grid" id="yearGrid"></div>
+  </div>
+
+  <!-- View 4: Jadual Kelas Mingguan & Kehadiran Pensyarah -->
+  <div id="viewClasses" style="display:none;">
+    <div class="sem-bar">
+      <div class="sem-pills">
+        <button class="sem-pill" id="clsSem1" onclick="setClassSemester('1')">Sem I (Ogos–Dis 2026)</button>
+        <button class="sem-pill" id="clsSem2" onclick="setClassSemester('2')">Sem II (Jan–Mei 2027)</button>
+        <button class="sem-pill" id="clsSem3" onclick="setClassSemester('3')">Sem III (Jun–Jul 2027)</button>
+      </div>
+      <div class="acc-actions">
+        <button class="btn-3d btn-blue-3d" onclick="openClassModal(null)">＋ Tambah Kelas Mingguan</button>
+        <button class="btn-3d btn-pink-3d" onclick="openAttendanceModal(null, null)">✅ Rekod Kehadiran / Ganti</button>
+      </div>
+    </div>
+
+    <!-- Bahagian A: Jadual Waktu Kekal Mingguan -->
+    <div class="card-3d">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <h3 class="text-3d-blue" style="font-size:1.15rem;">📚 Jadual Waktu Kekal Mingguan (<span id="clsSemLabel">Semester I</span>)</h3>
+        <span class="count-pill" id="clsCountPill">0 kelas</span>
+      </div>
+      <div id="classGridContainer"></div>
+    </div>
+
+    <!-- Bahagian B: Rekod Kehadiran Pensyarah & Kelas Ganti -->
+    <div class="card-3d-pink">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+        <h3 class="text-3d-pink" style="font-size:1.15rem;">📝 Rekod Kehadiran Pensyarah &amp; Kelas Ganti</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <select class="select-ctrl" id="attClassFilter" onchange="renderClassesView()">
+            <option value="ALL">Semua Kelas</option>
+          </select>
+          <select class="select-ctrl" id="attStatusFilter" onchange="renderClassesView()">
+            <option value="ALL">Semua Status</option>
+            <option value="Bersemuka">Bersemuka</option>
+            <option value="Online">Online</option>
+            <option value="Batal">Batal / Ganti</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="stat-row" id="attStatsRow"></div>
+      <div id="attendanceTableContainer"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div><strong>Hak Cipta Terpelihara © 2026 — Adaptasi Interaktif oleh Pn Nur Marjana Zabidi</strong></div>
+    <div style="margin-top:4px;">Sumber Rasmi: Kalendar Akademik PPISMP &amp; PISMP Sesi 2026/2027 (Kemas Kini Mesyuarat Senat IPG Kali Ke-81, 30 November 2026). *Tertakluk kepada perubahan.</div>
+  </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 class="text-3d-blue" id="detTitle">Butiran Aktiviti</h3>
+      <button class="close-btn" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div id="detBody"></div>
+    <div class="modal-foot" id="detFoot"></div>
+  </div>
+</div>
+
+<!-- Day Events Modal -->
+<div class="modal-backdrop" id="dayModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 class="text-3d-pink" id="dayModalTitle">Aktiviti Tarikh</h3>
+      <button class="close-btn" onclick="closeModal('dayModal')">✕</button>
+    </div>
+    <div id="dayModalBody"></div>
+  </div>
+</div>
+
+<!-- Add/Edit Calendar Event Modal -->
+<div class="modal-backdrop" id="formModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 class="text-3d-pink" id="formModalTitle">Tambah Aktiviti Baharu</h3>
+      <button class="close-btn" onclick="closeModal('formModal')">✕</button>
+    </div>
+    <form id="evForm" onsubmit="submitEventForm(event)">
+      <input type="hidden" id="fId">
+      <div class="form-row">
+        <label>Nama Aktiviti *</label>
+        <input type="text" id="fTitle" required>
+      </div>
+      <div class="form-2col">
+        <div class="form-row">
+          <label>Kategori Warna</label>
+          <select id="fCat" onchange="onFormCatChange()">
+            <option value="peribadi">⭐ Peribadi (Jadual Sendiri)</option>
+            <option value="kuliah">Kuliah / Tutorial</option>
+            <option value="cuti">Cuti Semester</option>
+            <option value="exam">Peperiksaan / Ulangkaji</option>
+            <option value="praktikum">Praktikum / PBS / Internship</option>
+            <option value="pentadbiran">PPK / Pentadbiran</option>
+            <option value="hep">HEP / Aktiviti Sokongan</option>
+            <option value="senat">Mesyuarat Senat</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Kod Jenis (cth: PERIBADI, PPK, HEP)</label>
+          <input type="text" id="fJenis" value="PERIBADI" required>
+        </div>
+      </div>
+      <div class="form-2col">
+        <div class="form-row">
+          <label>Semester</label>
+          <select id="fSem">
+            <option value="1">Semester I (Ogos–Dis 2026)</option>
+            <option value="2">Semester II (Jan–Mei 2027)</option>
+            <option value="3">Semester III (Jun–Jul 2027)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Papar dalam Mod Umum?</label>
+          <select id="fUmum">
+            <option value="true">Ya (Utama)</option>
+            <option value="false">Tidak (Perincian Sahaja)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="chk-label">
+          <input type="checkbox" id="fSameDate" checked onchange="toggleDateB()"> Tarikh Kumpulan A &amp; B adalah sama
+        </label>
+      </div>
+      <div class="form-2col">
+        <div class="form-row">
+          <label>Tarikh Mula (Kumpulan A) *</label>
+          <input type="date" id="fStartA" required>
+        </div>
+        <div class="form-row">
+          <label>Tarikh Tamat (Kumpulan A) *</label>
+          <input type="date" id="fEndA" required>
+        </div>
+      </div>
+      <div class="form-2col" id="dateBWrap" style="display:none;">
+        <div class="form-row">
+          <label>Tarikh Mula (Kumpulan B)</label>
+          <input type="date" id="fStartB">
+        </div>
+        <div class="form-row">
+          <label>Tarikh Tamat (Kumpulan B)</label>
+          <input type="date" id="fEndB">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Catatan / Tempoh</label>
+        <input type="text" id="fNote" placeholder="cth: Mesyuarat / Cuti Rehat / Tugasan">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-sm-outline" id="btnDeleteEv" style="display:none;color:#be123c;border-color:#fda4af;" onclick="confirmDeleteEvent()">🗑 Padam</button>
+        <button type="button" class="btn-sm-outline" onclick="closeModal('formModal')">Batal</button>
+        <button type="submit" class="btn-3d btn-pink-3d" id="btnSaveEv">💾 Simpan Aktiviti</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add/Edit Weekly Class Modal -->
+<div class="modal-backdrop" id="classModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 class="text-3d-blue" id="classModalTitle">📚 Tambah Kelas Mingguan</h3>
+      <button class="close-btn" onclick="closeModal('classModal')">✕</button>
+    </div>
+    <form id="clsForm" onsubmit="submitClassForm(event)">
+      <input type="hidden" id="cId">
+      <div class="form-2col">
+        <div class="form-row">
+          <label>Semester *</label>
+          <select id="cSem">
+            <option value="1">Semester I (Ogos–Dis 2026)</option>
+            <option value="2">Semester II (Jan–Mei 2027)</option>
+            <option value="3">Semester III (Jun–Jul 2027)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Hari (Kekal Setiap Minggu) *</label>
+          <select id="cDay">
+            <option value="Ahad">Ahad</option>
+            <option value="Isnin">Isnin</option>
+            <option value="Selasa">Selasa</option>
+            <option value="Rabu">Rabu</option>
+            <option value="Khamis">Khamis</option>
+            <option value="Jumaat">Jumaat</option>
+            <option value="Sabtu">Sabtu</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-2col">
+        <div class="form-row">
+          <label>Masa Mula *</label>
+          <input type="time" id="cStart" required>
+        </div>
+        <div class="form-row">
+          <label>Masa Tamat *</label>
+          <input type="time" id="cEnd" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Kod &amp; Nama Kursus *</label>
+        <input type="text" id="cCourse" placeholder="cth: RBTS 3413 - Asas Lukisan Kejuruteraan" required>
+      </div>
+      <div class="form-2col">
+        <div class="form-row">
+          <label>Kelas / Kumpulan *</label>
+          <input type="text" id="cGroup" placeholder="cth: RBT 1 / RBT 2" required>
+        </div>
+        <div class="form-row">
+          <label>Bilik / Lokasi</label>
+          <input type="text" id="cRoom" placeholder="cth: Bengkel RBT / Bilik Kuliah 4">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-sm-outline" id="btnDelCls" style="display:none;color:#be123c;border-color:#fda4af;" onclick="confirmDeleteClass()">🗑 Padam</button>
+        <button type="button" class="btn-sm-outline" onclick="closeModal('classModal')">Batal</button>
+        <button type="submit" class="btn-3d btn-blue-3d">💾 Simpan Kelas</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add/Edit Attendance & Replacement Modal -->
+<div class="modal-backdrop" id="attModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 class="text-3d-pink" id="attModalTitle">✅ Rekod Kehadiran Pensyarah</h3>
+      <button class="close-btn" onclick="closeModal('attModal')">✕</button>
+    </div>
+    <form id="attForm" onsubmit="submitAttendanceForm(event)">
+      <input type="hidden" id="aId">
+      <div class="form-2col">
+        <div class="form-row">
+          <label>Semester *</label>
+          <select id="aSem" onchange="populateAttClassDropdown()">
+            <option value="1">Semester I (Ogos–Dis 2026)</option>
+            <option value="2">Semester II (Jan–Mei 2027)</option>
+            <option value="3">Semester III (Jun–Jul 2027)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Tarikh Kelas *</label>
+          <input type="date" id="aDate" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Pilih Kelas *</label>
+        <select id="aClassSelect" required></select>
+      </div>
+      <div class="form-row">
+        <label>Status / Mod Pelaksanaan *</label>
+        <select id="aStatus" onchange="toggleGantiFields()" required>
+          <option value="Bersemuka">🏫 Bersemuka (Hadir)</option>
+          <option value="Online">💻 Online (Dalam Talian)</option>
+          <option value="Batal">⚠️ Kelas Batal / Perlu Ganti</option>
+        </select>
+      </div>
+
+      <div class="ganti-box" id="gantiFieldsWrap" style="display:none;">
+        <div style="font-size:0.82rem;font-weight:800;color:#be123c;margin-bottom:8px;">📌 Maklumat Kelas Ganti</div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>Tarikh Ganti *</label>
+            <input type="date" id="aGantiDate">
+          </div>
+          <div class="form-row">
+            <label>Mod Kelas Ganti</label>
+            <select id="aGantiMod">
+              <option value="Bersemuka">Bersemuka</option>
+              <option value="Online">Online</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>Justifikasi Kenapa Kelas Perlu Ganti *</label>
+          <textarea id="aJustifikasi" placeholder="cth: Menghadiri bengkel rasmi / mesyuarat jabatan / cuti sakit / urusan rasmi..."></textarea>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <label>Catatan Tambahan (Pilihan)</label>
+        <input type="text" id="aNote" placeholder="cth: Topik kuliah / pautan Google Meet">
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-sm-outline" id="btnDelAtt" style="display:none;color:#be123c;border-color:#fda4af;" onclick="confirmDeleteAttendance()">🗑 Padam</button>
+        <button type="button" class="btn-sm-outline" onclick="closeModal('attModal')">Batal</button>
+        <button type="submit" class="btn-3d btn-pink-3d">💾 Simpan Rekod</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =========================================================
+// TETAPAN SUPABASE (SUDAH SIAP DIMASUKKAN)
+// =========================================================
+var SUPABASE_URL = 'https://okpwupoawvevczuhxfsn.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_ZmlFX4n_apq7LTMUpEdjMQ_jUjCq0TZ';
+
+var db = null;
+if (SUPABASE_URL && SUPABASE_URL.indexOf('http') === 0 && window.supabase) {
+  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
+
+var MONTHS_MY = ['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+var DAYS_MY = ['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'];
+var DAY_ORDER = {'Ahad':0,'Isnin':1,'Selasa':2,'Rabu':3,'Khamis':4,'Jumaat':5,'Sabtu':6};
+
+var BASE_EVENTS = [
+  // SEMESTER I (OGOS - DIS 2026)
+  {id:'s1_1',sem:'1',jenis:'HEP',cat:'hep',umum:false,title:'Pendaftaran & Minggu Pengurusan Pelajar Baharu PPISMP 2026/2027 & PISMP 2026/2030 (SSM)',startA:'2026-08-10',endA:'2026-08-14',startB:'2026-08-10',endB:'2026-08-14',note:'1 minggu'},
+  {id:'s1_2',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:true,title:'Pendaftaran Kursus (Semester I)',startA:'2026-08-10',endA:'2026-08-28',startB:'2026-08-10',endB:'2026-08-28',note:'3 minggu'},
+  {id:'s1_3',sem:'1',jenis:'K/T/A',cat:'kuliah',umum:true,title:'Kuliah PPISMP & PISMP (Sem I - Fasa 1)',startA:'2026-08-16',endA:'2026-10-08',startB:'2026-08-17',endB:'2026-10-09',note:'8 minggu (Maulidur Rasul *25 Ogos, Hari Kebangsaan 31 Ogos, Hari Malaysia 16 Sep)'},
+  {id:'s1_4',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Verifikasi Pelaksanaan PB (Fasa Perancangan)',startA:'2026-08-16',endA:'2026-08-27',startB:'2026-08-17',endB:'2026-08-28',note:'2 minggu'},
+  {id:'s1_5',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Pemantauan Pelaksanaan PdP oleh Ketua Jabatan',startA:'2026-08-16',endA:'2026-11-26',startB:'2026-08-17',endB:'2026-11-27',note:'14 minggu'},
+  {id:'s1_6',sem:'1',jenis:'AP',cat:'praktikum',umum:false,title:'Praktikum Fasa 1 PISMP Ambilan 2024/2028 (Bimbingan & Kaunseling - 14 minggu)',startA:'2026-08-16',endA:'2026-11-26',startB:'2026-08-17',endB:'2026-11-27',note:'15 minggu (Pelaksanaan terhad 14 minggu)'},
+  {id:'s1_7',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Taklimat & Pengisian Instrumen Entrance Survey (Sem I)',startA:'2026-08-17',endA:'2026-09-06',startB:'2026-08-17',endB:'2026-09-06',note:'3 minggu'},
+  {id:'s1_8',sem:'1',jenis:'AP',cat:'praktikum',umum:false,title:'Praktikum Fasa 1 PISMP Ambilan 2024/2028 (Pelaksanaan terhad 10 minggu)',startA:'2026-08-23',endA:'2026-11-12',startB:'2026-08-24',endB:'2026-11-13',note:'12 minggu'},
+  {id:'s1_9',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah PB dalam BPBP (Peperiksaan Ulangan Sep)',startA:'2026-08-24',endA:'2026-08-28',startB:'2026-08-24',endB:'2026-08-28',note:'1 minggu'},
+  {id:'s1_10',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Penyemakan PB Pelajar oleh Pensyarah (Sem I)',startA:'2026-08-31',endA:'2026-11-13',startB:'2026-09-01',endB:'2026-11-14',note:'10 minggu'},
+  {id:'s1_11',sem:'1',jenis:'PEP',cat:'exam',umum:false,title:'Peperiksaan Ulangan September 2026',startA:'2026-09-01',endA:'2026-09-04',startB:'2026-09-01',endB:'2026-09-04',note:'1 minggu'},
+  {id:'s1_12',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah Peperiksaan dalam BPBP (Peperiksaan Ulangan Sep)',startA:'2026-09-02',endA:'2026-09-11',startB:'2026-09-02',endB:'2026-09-11',note:'2 minggu'},
+  {id:'s1_13',sem:'1',jenis:'PEP',cat:'exam',umum:false,title:'Mesyuarat JKPPIPG Mengesahkan Keputusan Peperiksaan Ulangan Sep 2026',startA:'2026-09-13',endA:'2026-09-16',startB:'2026-09-13',endB:'2026-09-16',note:'1 minggu'},
+  {id:'s1_14',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Keputusan Peperiksaan Ulangan September 2026 Diumumkan',startA:'2026-09-17',endA:'2026-09-17',startB:'2026-09-17',endB:'2026-09-17',note:'1 hari'},
+  {id:'s1_15',sem:'1',jenis:'CPS',cat:'cuti',umum:true,title:'Cuti Pertengahan Semester IPG (Sem I)',startA:'2026-10-09',endA:'2026-10-17',startB:'2026-10-10',endB:'2026-10-18',note:'1 minggu'},
+  {id:'s1_16',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Mesyuarat Pemasangan Item & Pemurnian Kertas Soalan Peperiksaan',startA:'2026-10-12',endA:'2026-10-16',startB:'2026-10-12',endB:'2026-10-16',note:'1 minggu'},
+  {id:'s1_17',sem:'1',jenis:'K/T/A',cat:'kuliah',umum:true,title:'Kuliah PPISMP & PISMP (Sem I - Fasa 2)',startA:'2026-10-18',endA:'2026-11-26',startB:'2026-10-19',endB:'2026-11-27',note:'6 minggu (Hari Deepavali *08 Nov 2026)'},
+  {id:'s1_18',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah PB dalam BPBP oleh Pensyarah',startA:'2026-11-09',endA:'2026-11-30',startB:'2026-11-09',endB:'2026-11-30',note:'3 minggu'},
+  {id:'s1_19',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Verifikasi Penyemakan Moderasi PB & Ujian Amali (Fasa Selepas Moderasi)',startA:'2026-11-15',endA:'2026-11-26',startB:'2026-11-16',endB:'2026-11-27',note:'2 minggu'},
+  {id:'s1_20',sem:'1',jenis:'MU',cat:'exam',umum:true,title:'Minggu Ulangkaji (Semester I)',startA:'2026-11-27',endA:'2026-12-06',startB:'2026-11-28',endB:'2026-12-06',note:'1 minggu'},
+  {id:'s1_21',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Exit Survey & Penilaian Pelajar terhadap P&P Pensyarah (IPPK)',startA:'2026-11-27',endA:'2026-12-11',startB:'2026-11-27',endB:'2026-12-11',note:'2 minggu'},
+  {id:'s1_22',sem:'1',jenis:'SENAT',cat:'senat',umum:false,title:'Mesyuarat Senat IPG Kali Ke-81*',startA:'2026-11-30',endA:'2026-12-01',startB:'2026-11-30',endB:'2026-12-01',note:'2 hari'},
+  {id:'s1_23',sem:'1',jenis:'PEP',cat:'exam',umum:false,title:'Mesyuarat JKPPIPG Mengesahkan Kelayakan Calon Peperiksaan Dis 2026',startA:'2026-11-30',endA:'2026-12-03',startB:'2026-11-30',endB:'2026-12-04',note:'1 minggu'},
+  {id:'s1_24',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Verifikasi Penyemakan Fasa Selepas Moderasi PB 100%',startA:'2026-12-06',endA:'2026-12-10',startB:'2026-12-07',endB:'2026-12-11',note:'1 minggu'},
+  {id:'s1_25',sem:'1',jenis:'PEP',cat:'exam',umum:true,title:'Peperiksaan Akhir Disember 2026',startA:'2026-12-07',endA:'2026-12-17',startB:'2026-12-07',endB:'2026-12-17',note:'2 minggu'},
+  {id:'s1_26',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Mesyuarat Penyelarasan Skema Pemarkahan',startA:'2026-12-08',endA:'2026-12-20',startB:'2026-12-08',endB:'2026-12-20',note:'2 minggu'},
+  {id:'s1_27',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Pemeriksaan Skrip Jawapan Peperiksaan & Moderasi',startA:'2026-12-08',endA:'2026-12-25',startB:'2026-12-08',endB:'2026-12-25',note:'3 minggu'},
+  {id:'s1_28',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah Peperiksaan dalam BPBP (Dis 2026)',startA:'2026-12-08',endA:'2026-12-28',startB:'2026-12-08',endB:'2026-12-28',note:'3 minggu'},
+  {id:'s1_29',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah PB 100% & Markah Praktikum dalam BPBP',startA:'2026-12-13',endA:'2026-12-21',startB:'2026-12-13',endB:'2026-12-21',note:'1 minggu'},
+  {id:'s1_30',sem:'1',jenis:'CAS',cat:'cuti',umum:true,title:'Cuti Akhir Semester IPG (Semester I)',startA:'2026-12-18',endA:'2027-01-09',startB:'2026-12-18',endB:'2027-01-10',note:'3 minggu (Hari Krismas 25 Dis 2026)'},
+  {id:'s1_31',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Mesyuarat JKPPIPG Mengesahkan Keputusan Peperiksaan Dis 2026',startA:'2026-12-28',endA:'2026-12-31',startB:'2026-12-28',endB:'2027-01-01',note:'1 minggu'},
+  {id:'s1_32',sem:'1',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Keputusan Peperiksaan Disember 2026 Diumumkan',startA:'2027-01-04',endA:'2027-01-04',startB:'2027-01-04',endB:'2027-01-04',note:'1 hari'},
+
+  // SEMESTER II (JAN - MEI 2027)
+  {id:'s2_1',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:true,title:'Pendaftaran Kursus (Semester II)',startA:'2027-01-04',endA:'2027-01-11',startB:'2027-01-04',endB:'2027-01-11',note:'1 minggu'},
+  {id:'s2_2',sem:'2',jenis:'K/T/A/L',cat:'kuliah',umum:true,title:'Kuliah PPISMP & PISMP (Sem II - Fasa 1)',startA:'2027-01-10',endA:'2027-03-04',startB:'2027-01-11',endB:'2027-03-05',note:'8 minggu (Thaipusam 22 Jan, Tahun Baru Cina *06-07 Feb, Nuzul Al-Quran *24 Feb)'},
+  {id:'s2_3',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Verifikasi Pelaksanaan PB (Fasa Perancangan - Sem II)',startA:'2027-01-10',endA:'2027-01-21',startB:'2027-01-11',endB:'2027-01-22',note:'2 minggu'},
+  {id:'s2_4',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Pemantauan Pelaksanaan PdP oleh Ketua Jabatan (Sem II)',startA:'2027-01-10',endA:'2027-04-22',startB:'2027-01-11',endB:'2027-04-23',note:'14 minggu'},
+  {id:'s2_5',sem:'2',jenis:'AP',cat:'praktikum',umum:false,title:'Praktikum Fasa 2 PISMP Ambilan 2023/2027 (Terhad 10 minggu)',startA:'2027-01-10',endA:'2027-04-01',startB:'2027-01-11',endB:'2027-04-02',note:'12 minggu'},
+  {id:'s2_6',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Taklimat & Pengisian Instrumen Entrance Survey (Sem II)',startA:'2027-01-11',endA:'2027-01-23',startB:'2027-01-11',endB:'2027-01-23',note:'2 minggu'},
+  {id:'s2_7',sem:'2',jenis:'AP',cat:'praktikum',umum:false,title:'Internship Bimbingan & Kaunseling PISMP Ambilan 2023/2027 (14 minggu)',startA:'2027-01-17',endA:'2027-05-06',startB:'2027-01-18',endB:'2027-05-07',note:'16 minggu'},
+  {id:'s2_8',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah PB (Peperiksaan Ulangan Jan)',startA:'2027-01-18',endA:'2027-01-21',startB:'2027-01-18',endB:'2027-01-21',note:'1 minggu'},
+  {id:'s2_9',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Penyemakan PB Pelajar oleh Pensyarah (Sem II)',startA:'2027-01-24',endA:'2027-04-08',startB:'2027-01-25',endB:'2027-04-09',note:'10 minggu'},
+  {id:'s2_10',sem:'2',jenis:'PEP',cat:'exam',umum:false,title:'Peperiksaan Ulangan Januari 2027',startA:'2027-01-25',endA:'2027-01-28',startB:'2027-01-25',endB:'2027-01-28',note:'1 minggu'},
+  {id:'s2_11',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah Peperiksaan dalam BPBP (Ulangan Jan)',startA:'2027-01-26',endA:'2027-02-02',startB:'2027-01-26',endB:'2027-02-02',note:'2 minggu'},
+  {id:'s2_12',sem:'2',jenis:'PEP',cat:'exam',umum:false,title:'Mesyuarat JKPPIPG Mengesahkan Keputusan Peperiksaan Ulangan Jan',startA:'2027-02-03',endA:'2027-02-05',startB:'2027-02-03',endB:'2027-02-05',note:'1 minggu'},
+  {id:'s2_13',sem:'2',jenis:'K/T/A/L',cat:'kuliah',umum:false,title:'Interaksi Secara Dalam Talian Segerak',startA:'2027-02-05',endA:'2027-02-12',startB:'2027-02-05',endB:'2027-02-12',note:'Sempena Tahun Baru Cina'},
+  {id:'s2_14',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Keputusan Peperiksaan Ulangan Januari 2027 Diumumkan',startA:'2027-02-08',endA:'2027-02-08',startB:'2027-02-08',endB:'2027-02-08',note:'1 hari'},
+  {id:'s2_15',sem:'2',jenis:'SENAT',cat:'senat',umum:false,title:'Mesyuarat Senat IPG Kali Ke-82*',startA:'2027-02-15',endA:'2027-02-16',startB:'2027-02-15',endB:'2027-02-16',note:'2 hari'},
+  {id:'s2_16',sem:'2',jenis:'CPS',cat:'cuti',umum:true,title:'Cuti Pertengahan Semester IPG (Sem II)',startA:'2027-03-05',endA:'2027-03-13',startB:'2027-03-06',endB:'2027-03-14',note:'1 minggu (Hari Raya Aidilfitri *10 & 11 Mac 2027)'},
+  {id:'s2_17',sem:'2',jenis:'K/T/A/L',cat:'kuliah',umum:true,title:'Kuliah PPISMP & PISMP (Sem II - Fasa 2)',startA:'2027-03-14',endA:'2027-04-22',startB:'2027-03-15',endB:'2027-04-23',note:'6 minggu'},
+  {id:'s2_18',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Mesyuarat Pemasangan Item & Pemurnian Kertas Soalan Peperiksaan',startA:'2027-03-15',endA:'2027-03-19',startB:'2027-03-15',endB:'2027-03-19',note:'1 minggu'},
+  {id:'s2_19',sem:'2',jenis:'HEP',cat:'hep',umum:false,title:'Program Transformasi Minda (PTM)** Pelajar PISMP Ambilan 2023/2027',startA:'2027-04-04',endA:'2027-04-08',startB:'2027-04-05',endB:'2027-04-09',note:'5 hari'},
+  {id:'s2_20',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah PB dalam BPBP oleh Pensyarah (Sem II)',startA:'2027-04-05',endA:'2027-04-26',startB:'2027-04-05',endB:'2027-04-26',note:'3 minggu'},
+  {id:'s2_21',sem:'2',jenis:'AP',cat:'praktikum',umum:false,title:'Internship PISMP Ambilan 2023/2027 (Terhad 4 minggu)',startA:'2027-04-11',endA:'2027-05-06',startB:'2027-04-12',endB:'2027-05-07',note:'4 minggu'},
+  {id:'s2_22',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Verifikasi Penyemakan Moderasi PB & Ujian Amali (Sem II)',startA:'2027-04-11',endA:'2027-04-22',startB:'2027-04-12',endB:'2027-04-23',note:'2 minggu'},
+  {id:'s2_23',sem:'2',jenis:'MU',cat:'exam',umum:true,title:'Minggu Ulangkaji (Semester II)',startA:'2027-04-23',endA:'2027-05-02',startB:'2027-04-24',endB:'2027-05-02',note:'1 minggu (Hari Pekerja 01 Mei 2027)'},
+  {id:'s2_24',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Exit Survey & Penilaian Pelajar terhadap P&P Pensyarah (IPPK)',startA:'2027-04-23',endA:'2027-05-07',startB:'2027-04-23',endB:'2027-05-07',note:'2 minggu'},
+  {id:'s2_25',sem:'2',jenis:'PEP',cat:'exam',umum:false,title:'Mesyuarat JKPPIPG Mengesahkan Kelayakan Calon Peperiksaan Mei 2027',startA:'2027-04-26',endA:'2027-04-29',startB:'2027-04-26',endB:'2027-04-30',note:'1 minggu'},
+  {id:'s2_26',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Verifikasi Penyemakan Fasa Selepas Moderasi PB 100% (Sem II)',startA:'2027-05-02',endA:'2027-05-06',startB:'2027-05-03',endB:'2027-05-07',note:'1 minggu'},
+  {id:'s2_27',sem:'2',jenis:'PEP',cat:'exam',umum:true,title:'Peperiksaan Akhir Mei 2027',startA:'2027-05-03',endA:'2027-05-13',startB:'2027-05-03',endB:'2027-05-13',note:'2 minggu'},
+  {id:'s2_28',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Mesyuarat Penyelarasan Skema Pemarkahan (Mei 2027)',startA:'2027-05-04',endA:'2027-05-16',startB:'2027-05-04',endB:'2027-05-16',note:'3 minggu'},
+  {id:'s2_29',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Pemeriksaan Skrip Jawapan Peperiksaan & Moderasi (Mei 2027)',startA:'2027-05-04',endA:'2027-05-20',startB:'2027-05-04',endB:'2027-05-21',note:'3 minggu'},
+  {id:'s2_30',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah Peperiksaan dalam BPBP (Mei 2027)',startA:'2027-05-04',endA:'2027-05-24',startB:'2027-05-04',endB:'2027-05-24',note:'4 minggu'},
+  {id:'s2_31',sem:'2',jenis:'JKA',cat:'hep',umum:false,title:'Pelaksanaan Minggu Sokongan Akademik Penataran Ekosistem Sekolah Fasa 1** (PISMP 2023/2027)',startA:'2027-05-09',endA:'2027-05-13',startB:'2027-05-10',endB:'2027-05-14',note:'5 hari'},
+  {id:'s2_32',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah PB 100%, BIG & Praktikum/Internship dalam BPBP',startA:'2027-05-09',endA:'2027-05-17',startB:'2027-05-09',endB:'2027-05-17',note:'2 minggu'},
+  {id:'s2_33',sem:'2',jenis:'CAS',cat:'cuti',umum:true,title:'Cuti Akhir Semester IPG (Semester II)',startA:'2027-05-14',endA:'2027-06-05',startB:'2027-05-14',endB:'2027-06-06',note:'3 minggu'},
+  {id:'s2_34',sem:'2',jenis:'HEP',cat:'hep',umum:false,title:'Penataran Ekosistem Sekolah (PISMP Ambilan 2023/2027)',startA:'2027-05-23',endA:'2027-05-27',startB:'2027-05-24',endB:'2027-05-28',note:'5 hari'},
+  {id:'s2_35',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Mesyuarat JKPPIPG Mengesahkan Keputusan Peperiksaan Mei 2027',startA:'2027-05-24',endA:'2027-05-27',startB:'2027-05-24',endB:'2027-05-28',note:'1 minggu'},
+  {id:'s2_36',sem:'2',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Keputusan Peperiksaan Mei 2027 Diumumkan',startA:'2027-06-03',endA:'2027-06-03',startB:'2027-06-03',endB:'2027-06-03',note:'1 hari'},
+
+  // SEMESTER III (JUN - JULAI 2027)
+  {id:'s3_1',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:true,title:'Pendaftaran Kursus (Semester III)',startA:'2027-06-01',endA:'2027-06-07',startB:'2027-06-01',endB:'2027-06-07',note:'1 minggu'},
+  {id:'s3_2',sem:'3',jenis:'K/T/A/L',cat:'kuliah',umum:true,title:'Kuliah PPISMP & PISMP (Semester Pendek / Sem III)',startA:'2027-06-06',endA:'2027-07-22',startB:'2027-06-07',endB:'2027-07-23',note:'7 minggu (Awal Muharram *06 Jun, Hari Keputeraan YDP Agong 07 Jun)'},
+  {id:'s3_3',sem:'3',jenis:'AP',cat:'praktikum',umum:false,title:'Pengalaman Berasaskan Sekolah (PBS) 1 & PBS 2',startA:'2027-06-06',endA:'2027-06-17',startB:'2027-06-07',endB:'2027-06-18',note:'2 minggu'},
+  {id:'s3_4',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Verifikasi Pelaksanaan PB (Fasa Perancangan - Sem III)',startA:'2027-06-06',endA:'2027-06-10',startB:'2027-06-07',endB:'2027-06-11',note:'1 minggu'},
+  {id:'s3_5',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Pemantauan Pelaksanaan PdP oleh Ketua Jabatan (Sem III)',startA:'2027-06-06',endA:'2027-07-22',startB:'2027-06-07',endB:'2027-07-23',note:'7 minggu'},
+  {id:'s3_6',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Taklimat & Pengisian Instrumen Entrance Survey (Sem III)',startA:'2027-06-07',endA:'2027-06-20',startB:'2027-06-07',endB:'2027-06-20',note:'2 minggu'},
+  {id:'s3_7',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Penyemakan PB Pelajar oleh Pensyarah (Sem III)',startA:'2027-06-13',endA:'2027-07-08',startB:'2027-06-14',endB:'2027-07-09',note:'4 minggu'},
+  {id:'s3_8',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Mesyuarat Pemasangan Item & Pemurnian Kertas Soalan',startA:'2027-06-13',endA:'2027-06-20',startB:'2027-06-13',endB:'2027-06-20',note:'1 minggu'},
+  {id:'s3_9',sem:'3',jenis:'SENAT',cat:'senat',umum:false,title:'Mesyuarat Senat IPG Kali Ke-83* (PISMP 2023/2027 Bergraduasi)',startA:'2027-06-14',endA:'2027-06-15',startB:'2027-06-14',endB:'2027-06-15',note:'2 hari'},
+  {id:'s3_10',sem:'3',jenis:'UB/BIG',cat:'hep',umum:false,title:'Unit Beruniform II PISMP Ambilan 2025/2029**',startA:'2027-06-21',endA:'2027-06-24',startB:'2027-06-22',endB:'2027-06-25',note:'4H3M'},
+  {id:'s3_11',sem:'3',jenis:'PEP',cat:'exam',umum:false,title:'Peperiksaan Ulangan Jun 2027',startA:'2027-06-21',endA:'2027-06-24',startB:'2027-06-21',endB:'2027-06-24',note:'1 minggu'},
+  {id:'s3_12',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah PB & Peperiksaan dalam BPBP (Ulangan Jun)',startA:'2027-06-21',endA:'2027-07-02',startB:'2027-06-21',endB:'2027-07-02',note:'2 minggu'},
+  {id:'s3_13',sem:'3',jenis:'PEP',cat:'exam',umum:false,title:'Mesyuarat JKPPIPG Mengesahkan Keputusan Peperiksaan Ulangan Jun',startA:'2027-07-04',endA:'2027-07-06',startB:'2027-07-04',endB:'2027-07-06',note:'1 minggu'},
+  {id:'s3_14',sem:'3',jenis:'AS',cat:'hep',umum:false,title:'Program Khas Al-Quran PISMP Laluan Tahfiz**',startA:'2027-07-05',endA:'2027-07-22',startB:'2027-07-06',endB:'2027-07-23',note:'3 minggu'},
+  {id:'s3_15',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Keputusan Peperiksaan Ulangan Jun 2027 Diumumkan',startA:'2027-07-08',endA:'2027-07-08',startB:'2027-07-08',endB:'2027-07-08',note:'1 hari'},
+  {id:'s3_16',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Verifikasi Moderasi PB & Kemasukan Markah PB dalam BPBP',startA:'2027-07-11',endA:'2027-07-19',startB:'2027-07-11',endB:'2027-07-19',note:'1 minggu'},
+  {id:'s3_17',sem:'3',jenis:'UPBI',cat:'exam',umum:false,title:'Ujian Penguasaan Bahasa Inggeris Berpusat (PISMP TESL)',startA:'2027-07-12',endA:'2027-07-30',startB:'2027-07-13',endB:'2027-07-30',note:'3 minggu'},
+  {id:'s3_18',sem:'3',jenis:'PEP',cat:'exam',umum:false,title:'Mesyuarat JKPPIPG Mengesahkan Kelayakan Calon Peperiksaan Julai 2027',startA:'2027-07-19',endA:'2027-07-23',startB:'2027-07-19',endB:'2027-07-23',note:'3 hari'},
+  {id:'s3_19',sem:'3',jenis:'MU/PEP',cat:'exam',umum:true,title:'Minggu Ulangkaji & Peperiksaan Akhir Julai 2027',startA:'2027-07-23',endA:'2027-07-29',startB:'2027-07-24',endB:'2027-07-29',note:'1 minggu'},
+  {id:'s3_20',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Exit Survey & Penilaian Pelajar terhadap P&P Pensyarah (IPPK)',startA:'2027-07-23',endA:'2027-08-06',startB:'2027-07-23',endB:'2027-08-06',note:'2 minggu'},
+  {id:'s3_21',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Kemasukan Markah PB 100%, Skema, Moderasi & Markah Peperiksaan Julai',startA:'2027-07-26',endA:'2027-08-02',startB:'2027-07-26',endB:'2027-08-02',note:'1 minggu'},
+  {id:'s3_22',sem:'3',jenis:'CAS',cat:'cuti',umum:true,title:'Cuti Akhir Semester IPG (Semester III)',startA:'2027-07-30',endA:'2027-08-14',startB:'2027-07-30',endB:'2027-08-15',note:'2 minggu'},
+  {id:'s3_23',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Mesyuarat JKPPIPG Mengesahkan Keputusan Peperiksaan Julai 2027',startA:'2027-08-02',endA:'2027-08-06',startB:'2027-08-02',endB:'2027-08-06',note:'1 minggu'},
+  {id:'s3_24',sem:'3',jenis:'PPK',cat:'pentadbiran',umum:false,title:'Keputusan Peperiksaan Julai 2027 Diumumkan',startA:'2027-08-09',endA:'2027-08-09',startB:'2027-08-09',endB:'2027-08-09',note:'1 hari'},
+  {id:'s3_25',sem:'3',jenis:'SENAT',cat:'senat',umum:false,title:'Mesyuarat Senat IPG Kali Ke-84* (PPISMP 2026/2027 Bergraduasi)',startA:'2027-08-23',endA:'2027-08-24',startB:'2027-08-23',endB:'2027-08-24',note:'2 hari'}
+];
+
+var state = {
+  kumpulan: 'B',
+  view: 'list',
+  semester: '1',
+  classSem: '1',
+  simDate: toIso(new Date()),
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  overrides: {},
+  classes: [],
+  attendance: [],
+  openMonths: {}
+};
+
+function toIso(d) {
+  var y = d.getFullYear();
+  var m = String(d.getMonth() + 1).padStart(2, '0');
+  var day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+function parseIso(str) {
+  var p = str.split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+
+function fmtMyDate(iso) {
+  if (!iso) return '-';
+  var d = parseIso(iso);
+  return String(d.getDate()).padStart(2, '0') + ' ' + MONTHS_MY[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear();
+}
+
+function fmtRange(s, e) {
+  return s === e ? fmtMyDate(s) : fmtMyDate(s) + ' – ' + fmtMyDate(e);
+}
+
+function getEvDates(ev) {
+  return state.kumpulan === 'A'
+    ? { start: ev.startA, end: ev.endA }
+    : { start: ev.startB || ev.startA, end: ev.endB || ev.endA };
+}
+
+function getMergedEvents() {
+  var list = [];
+  var seen = {};
+  for (var i = 0; i < BASE_EVENTS.length; i++) {
+    var b = BASE_EVENTS[i];
+    seen[b.id] = true;
+    var ov = state.overrides[b.id];
+    if (ov && ov._deleted) continue;
+    list.push(ov ? ov : b);
+  }
+  for (var k in state.overrides) {
+    if (!seen[k] && state.overrides[k] && !state.overrides[k]._deleted) {
+      list.push(state.overrides[k]);
+    }
+  }
+  list.sort(function(a, b) {
+    var da = getEvDates(a).start;
+    var db = getEvDates(b).start;
+    return da < db ? -1 : (da > db ? 1 : 0);
+  });
+  return list;
+}
+
+function getFilteredEvents(ignoreSem) {
+  var q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+  var cat = document.getElementById('catFilter').value;
+  var umumOnly = document.getElementById('umumOnly').checked;
+  return getMergedEvents().filter(function(ev) {
+    if (!ignoreSem && state.semester !== 'ALL' && String(ev.sem) !== String(state.semester)) return false;
+    if (cat !== 'ALL' && ev.cat !== cat) return false;
+    if (umumOnly && !ev.umum) return false;
+    if (q) {
+      var hay = (ev.title + ' ' + ev.jenis + ' ' + (ev.note || '')).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+
+function detectDefaultSemester() {
+  var cur = state.simDate;
+  if (cur >= '2027-06-01') return '3';
+  if (cur >= '2027-01-01') return '2';
+  return '1';
+}
+
+function initApp() {
+  document.getElementById('simDate').value = state.simDate;
+  state.semester = detectDefaultSemester();
+  state.classSem = state.semester;
+  state.openMonths[state.simDate.slice(0, 7)] = true;
+  updateSemPills();
+  updateClassSemPills();
+  renderAll();
+  loadFromServer(false);
+}
+
+function setSyncStatus(mode, text) {
+  var dot = document.getElementById('syncDot');
+  var lbl = document.getElementById('syncText');
+  lbl.textContent = text;
+  dot.style.background = mode === 'ok' ? '#10b981' : (mode === 'loading' ? '#f59e0b' : '#ef4444');
+}
+
+/* =========================================================
+   SUPABASE SYNC FUNCTIONS
+   ========================================================= */
+async function loadFromServer(showNotice) {
+  if (!db) {
+    setSyncStatus('err', 'Belum Tetap Supabase');
+    if (showNotice) showToast('Sila masukkan SUPABASE_URL dan SUPABASE_KEY dalam fail index.html.');
+    return;
+  }
+  setSyncStatus('loading', 'Menyegerak...');
+  try {
+    var [rCal, rCls, rAtt] = await Promise.all([
+      db.from('perubahan_kalendar').select('*'),
+      db.from('jadual_kelas').select('*'),
+      db.from('kehadiran_kelas').select('*')
+    ]);
+    if (rCal.error) throw rCal.error;
+    if (rCls.error) throw rCls.error;
+    if (rAtt.error) throw rAtt.error;
+
+    var overrides = {};
+    (rCal.data || []).forEach(function(row) {
+      if (row.action === 'DELETE') {
+        overrides[row.id] = { id: row.id, _deleted: true };
+      } else if (row.json_data) {
+        var obj = row.json_data;
+        obj.id = row.id;
+        overrides[row.id] = obj;
+      }
+    });
+
+    var classes = (rCls.data || []).map(function(row) {
+      var obj = row.json_data || {};
+      obj.id = row.id;
+      return obj;
+    });
+
+    var attendance = (rAtt.data || []).map(function(row) {
+      var obj = row.json_data || {};
+      obj.id = row.id;
+      return obj;
+    });
+
+    state.overrides = overrides;
+    state.classes = classes;
+    state.attendance = attendance;
+
+    var cnt = Object.keys(overrides).length + classes.length + attendance.length;
+    setSyncStatus('ok', 'Supabase (' + cnt + ' rekod)');
+    renderAll();
+    if (showNotice) showToast('Data terkini berjaya dimuat semula dari Supabase!');
+  } catch (err) {
+    console.error(err);
+    setSyncStatus('err', 'Ralat Supabase');
+    if (showNotice) showToast('Ralat sambungan Supabase: ' + (err.message || 'Semak URL/Key'));
+  }
+}
+
+function renderAll() {
+  renderTodayBanner();
+  if (state.view === 'list') renderAccordionList();
+  if (state.view === 'month') renderMonthlyCalendar();
+  if (state.view === 'year') renderYearOverview();
+  if (state.view === 'classes') renderClassesView();
+}
+
+function togglePeribadiQuick() {
+  var sel = document.getElementById('catFilter');
+  var btn = document.getElementById('btnPeribadiQuick');
+  if (sel.value === 'peribadi') {
+    sel.value = 'ALL';
+    btn.classList.remove('active');
+  } else {
+    sel.value = 'peribadi';
+    btn.classList.add('active');
+    state.semester = 'ALL';
+    updateSemPills();
+  }
+  renderAll();
+}
+
+function onCatFilterChange() {
+  var sel = document.getElementById('catFilter');
+  document.getElementById('btnPeribadiQuick').classList.toggle('active', sel.value === 'peribadi');
+  renderAll();
+}
+
+function onFormCatChange() {
+  var cat = document.getElementById('fCat').value;
+  var jenisEl = document.getElementById('fJenis');
+  if (cat === 'peribadi' && (!jenisEl.value || jenisEl.value === 'PPK')) {
+    jenisEl.value = 'PERIBADI';
+  }
+}
+
+function renderTodayBanner() {
+  var todayIso = state.simDate;
+  document.getElementById('todayDisplay').textContent = fmtMyDate(todayIso);
+  var todayDate = parseIso(todayIso);
+  var all = getMergedEvents();
+  var ongoing = [];
+  var upcoming = [];
+
+  for (var i = 0; i < all.length; i++) {
+    var ev = all[i];
+    var d = getEvDates(ev);
+    if (d.start <= todayIso && d.end >= todayIso) {
+      ongoing.push(ev);
+    } else if (d.start > todayIso) {
+      var diff = Math.round((parseIso(d.start) - todayDate) / 86400000);
+      if (diff <= 14) upcoming.push({ ev: ev, diff: diff });
+    }
+  }
+
+  var oEl = document.getElementById('todayOngoing');
+  if (!ongoing.length) {
+    oEl.innerHTML = '<div style="font-size:0.82rem;color:#64748b;">Tiada aktiviti dijadualkan pada tarikh ini.</div>';
+  } else {
+    oEl.innerHTML = ongoing.map(function(ev) {
+      var d = getEvDates(ev);
+      return '<div class="mini-ev" onclick="openDetailModal(\'' + ev.id + '\')">' +
+        '<div><span class="jenis-badge cat-' + ev.cat + '">' + escapeHtml(ev.jenis) + '</span> <strong>' + escapeHtml(ev.title) + '</strong></div>' +
+        '<span style="font-size:0.75rem;color:#0284c7;font-weight:700;white-space:nowrap;">Hingga ' + fmtMyDate(d.end) + '</span></div>';
+    }).join('');
+  }
+
+  var uEl = document.getElementById('todayUpcoming');
+  if (!upcoming.length) {
+    uEl.innerHTML = '<div style="font-size:0.82rem;color:#64748b;">Tiada aktiviti baharu dalam 14 hari akan datang.</div>';
+  } else {
+    uEl.innerHTML = upcoming.slice(0, 6).map(function(item) {
+      return '<div class="mini-ev" onclick="openDetailModal(\'' + item.ev.id + '\')">' +
+        '<div><span class="jenis-badge cat-' + item.ev.cat + '">' + escapeHtml(item.ev.jenis) + '</span> ' + escapeHtml(item.ev.title) + '</div>' +
+        '<span style="font-size:0.75rem;color:#db2777;font-weight:800;white-space:nowrap;">' + item.diff + ' hari lagi</span></div>';
+    }).join('');
+  }
+}
+
+function renderAccordionList() {
+  var list = getFilteredEvents(false);
+  document.getElementById('totalCountPill').textContent = list.length + ' aktiviti';
+  var container = document.getElementById('accordionContainer');
+
+  if (!list.length) {
+    var isPeribadi = document.getElementById('catFilter').value === 'peribadi';
+    container.innerHTML = '<div class="card-3d" style="text-align:center;color:#64748b;padding:30px;">' +
+      (isPeribadi
+        ? 'Tiada aktiviti <strong>Peribadi</strong> lagi. Klik butang <strong>＋ Tambah Aktiviti</strong> di atas untuk menambah jadual sendiri!'
+        : 'Tiada aktiviti ditemui untuk tapisan ini.') +
+      '</div>';
+    return;
+  }
+
+  var groups = {};
+  var order = [];
+  for (var i = 0; i < list.length; i++) {
+    var ev = list[i];
+    var d = getEvDates(ev);
+    var ym = d.start.slice(0, 7);
+    if (!groups[ym]) { groups[ym] = []; order.push(ym); }
+    groups[ym].push(ev);
+  }
+
+  var curYm = state.simDate.slice(0, 7);
+  var hasAnyOpen = false;
+  for (var j = 0; j < order.length; j++) {
+    if (state.openMonths[order[j]]) { hasAnyOpen = true; break; }
+  }
+  if (!hasAnyOpen && order.length > 0) {
+    var defaultKey = groups[curYm] ? curYm : order[0];
+    state.openMonths[defaultKey] = true;
+  }
+
+  var html = '';
+  for (var m = 0; m < order.length; m++) {
+    var ymKey = order[m];
+    var parts = ymKey.split('-');
+    var monthLabel = MONTHS_MY[Number(parts[1]) - 1] + ' ' + parts[0];
+    var evs = groups[ymKey];
+    var isOpen = !!state.openMonths[ymKey];
+    var isCur = (ymKey === curYm);
+
+    html += '<div class="month-acc' + (isOpen ? ' open' : '') + '" id="acc_' + ymKey + '">';
+    html += '<button class="month-acc-header" onclick="toggleMonthAcc(\'' + ymKey + '\')">';
+    html += '<div class="month-acc-left">';
+    html += '<span class="month-acc-title ' + (isOpen ? 'text-3d-pink' : 'text-3d-blue') + '">🗓 ' + monthLabel + '</span>';
+    if (isCur) html += '<span class="badge-now">BULAN SEMASA</span>';
+    html += '</div>';
+    html += '<div class="month-acc-right">';
+    html += '<span class="month-count">' + evs.length + ' aktiviti</span>';
+    html += '<span class="chev">▼</span>';
+    html += '</div></button>';
+
+    html += '<div class="month-acc-body"><table class="ev-table"><thead><tr>';
+    html += '<th style="width:92px;">Jenis</th>';
+    html += '<th>Aktiviti</th>';
+    html += '<th style="width:195px;">Tarikh (Kumpulan ' + state.kumpulan + ')</th>';
+    html += '<th style="width:205px;">Catatan / Tempoh</th>';
+    html += '<th style="width:190px;text-align:right;">Tindakan</th>';
+    html += '</tr></thead><tbody>';
+
+    for (var k = 0; k < evs.length; k++) {
+      var ev = evs[k];
+      var dt = getEvDates(ev);
+      var isToday = (dt.start <= state.simDate && dt.end >= state.simDate);
+      html += '<tr class="' + (isToday ? 'is-today' : '') + '" onclick="openDetailModal(\'' + ev.id + '\')">';
+      html += '<td><span class="jenis-badge cat-' + ev.cat + '">' + escapeHtml(ev.jenis) + '</span>' + (isToday ? ' <span class="badge-now">HARI INI</span>' : '') + '</td>';
+      html += '<td><strong>' + escapeHtml(ev.title) + '</strong></td>';
+      html += '<td class="td-date" style="font-weight:700;color:#0369a1;">📅 ' + fmtRange(dt.start, dt.end) + '</td>';
+      html += '<td class="td-note" style="color:#64748b;font-size:0.8rem;">' + escapeHtml(ev.note || '-') + '</td>';
+      html += '<td class="td-actions" onclick="event.stopPropagation()"><div class="row-actions">';
+      html += '<button class="btn-xs btn-edit" onclick="openFormModal(\'' + ev.id + '\')">Edit</button>';
+      html += '<button class="btn-xs btn-gcal" onclick="openGcal(\'' + ev.id + '\')">+ Google</button>';
+      html += '<button class="btn-xs btn-ics" onclick="downloadSingleIcs(\'' + ev.id + '\')">.ICS</button>';
+      html += '</div></td></tr>';
+    }
+
+    html += '</tbody></table></div></div>';
+  }
+  container.innerHTML = html;
+}
+
+function toggleMonthAcc(ymKey) {
+  state.openMonths[ymKey] = !state.openMonths[ymKey];
+  var el = document.getElementById('acc_' + ymKey);
+  if (el) {
+    el.classList.toggle('open', state.openMonths[ymKey]);
+    var t = el.querySelector('.month-acc-title');
+    if (t) {
+      t.classList.toggle('text-3d-pink', state.openMonths[ymKey]);
+      t.classList.toggle('text-3d-blue', !state.openMonths[ymKey]);
+    }
+  }
+}
+
+function toggleAllAccordions(expand) {
+  var list = getFilteredEvents(false);
+  for (var i = 0; i < list.length; i++) {
+    var ym = getEvDates(list[i]).start.slice(0, 7);
+    state.openMonths[ym] = expand;
+  }
+  renderAccordionList();
+}
+
+function renderMonthlyCalendar() {
+  var y = state.calYear, m = state.calMonth;
+  document.getElementById('calMonthTitle').textContent = MONTHS_MY[m] + ' ' + y;
+  var grid = document.getElementById('calGrid');
+  var html = '';
+  for (var d = 0; d < 7; d++) html += '<div class="cal-dow">' + DAYS_MY[d] + '</div>';
+
+  var firstDay = new Date(y, m, 1).getDay();
+  var daysInMonth = new Date(y, m + 1, 0).getDate();
+  var evs = getFilteredEvents(true);
+
+  for (var e = 0; e < firstDay; e++) html += '<div class="cal-cell empty"></div>';
+  for (var day = 1; day <= daysInMonth; day++) {
+    var iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+    var dayEvs = evs.filter(function(ev) {
+      var dt = getEvDates(ev);
+      return dt.start <= iso && dt.end >= iso;
+    });
+    var isToday = (iso === state.simDate);
+    html += '<div class="cal-cell' + (isToday ? ' today' : '') + '" onclick="openDayModal(\'' + iso + '\')">';
+    html += '<div class="cal-day-num">' + day + '</div>';
+    for (var x = 0; x < Math.min(dayEvs.length, 3); x++) {
+      html += '<div class="cal-dot-bar cat-' + dayEvs[x].cat + '">' + escapeHtml(dayEvs[x].title) + '</div>';
+    }
+    if (dayEvs.length > 3) html += '<div class="cal-dot-bar" style="color:#db2777;">+' + (dayEvs.length - 3) + ' lagi</div>';
+    if (dayEvs.length > 0) {
+      html += '<div class="cal-mob-dots">';
+      for (var md = 0; md < Math.min(dayEvs.length, 4); md++) html += '<span class="cal-mob-dot"></span>';
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function renderYearOverview() {
+  var grid = document.getElementById('yearGrid');
+  var evs = getFilteredEvents(true);
+  var html = '';
+  for (var i = 0; i < 13; i++) {
+    var dt = new Date(2026, 7 + i, 1);
+    var y = dt.getFullYear(), m = dt.getMonth();
+    var firstDay = dt.getDay();
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+    html += '<div class="mini-month">';
+    html += '<div class="mini-month-title" onclick="jumpToMonth(' + y + ',' + m + ')"><span class="text-3d-blue">' + MONTHS_MY[m] + ' ' + y + '</span><span style="font-size:0.74rem;color:#db2777;font-weight:800;">Buka →</span></div>';
+    html += '<div class="mini-month-grid">';
+    for (var w = 0; w < 7; w++) html += '<div style="font-weight:800;color:#ec4899;">' + DAYS_MY[w][0] + '</div>';
+    for (var b = 0; b < firstDay; b++) html += '<div></div>';
+    for (var day = 1; day <= daysInMonth; day++) {
+      var iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+      var has = evs.some(function(ev) { var r = getEvDates(ev); return r.start <= iso && r.end >= iso; });
+      var cls = 'mini-day' + (iso === state.simDate ? ' is-today' : (has ? ' has-ev' : ''));
+      html += '<div class="' + cls + '" onclick="openDayModal(\'' + iso + '\')">' + day + '</div>';
+    }
+    html += '</div></div>';
+  }
+  grid.innerHTML = html;
+}
+
+/* =========================================================
+   TAB 4: JADUAL KELAS MINGGUAN & KEHADIRAN PENSYARAH
+   ========================================================= */
+function setClassSemester(s) {
+  state.classSem = s;
+  updateClassSemPills();
+  renderClassesView();
+}
+
+function updateClassSemPills() {
+  ['1','2','3'].forEach(function(s) {
+    var el = document.getElementById('clsSem' + s);
+    if (el) el.classList.toggle('active', state.classSem === s);
+  });
+}
+
+function renderClassesView() {
+  var semLabels = {'1':'Semester I (Ogos–Dis 2026)','2':'Semester II (Jan–Mei 2027)','3':'Semester III (Jun–Jul 2027)'};
+  document.getElementById('clsSemLabel').textContent = semLabels[state.classSem] || 'Semester ' + state.classSem;
+
+  var semClasses = state.classes.filter(function(c) { return String(c.sem) === String(state.classSem); });
+  semClasses.sort(function(a, b) {
+    var da = DAY_ORDER[a.day] !== undefined ? DAY_ORDER[a.day] : 9;
+    var db = DAY_ORDER[b.day] !== undefined ? DAY_ORDER[b.day] : 9;
+    if (da !== db) return da - db;
+    return (a.start || '') < (b.start || '') ? -1 : 1;
+  });
+
+  document.getElementById('clsCountPill').textContent = semClasses.length + ' kelas';
+  var gridEl = document.getElementById('classGridContainer');
+
+  if (!semClasses.length) {
+    gridEl.innerHTML = '<div style="text-align:center;color:#64748b;padding:22px;font-size:0.86rem;">Belum ada jadual kelas mingguan untuk semester ini. Klik <strong>＋ Tambah Kelas Mingguan</strong> untuk mula.</div>';
+  } else {
+    var html = '<div class="cls-grid">';
+    for (var i = 0; i < semClasses.length; i++) {
+      var c = semClasses[i];
+      html += '<div class="cls-card">';
+      html += '<div>';
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">';
+      html += '<span class="cls-day-pill">' + escapeHtml(c.day) + '</span>';
+      html += '<span class="cls-time">⏰ ' + escapeHtml(c.start) + ' – ' + escapeHtml(c.end) + '</span>';
+      html += '</div>';
+      html += '<div class="cls-title">' + escapeHtml(c.course) + '</div>';
+      html += '<div class="cls-meta">👥 <strong>' + escapeHtml(c.group) + '</strong>' + (c.room ? ' • 📍 ' + escapeHtml(c.room) : '') + '</div>';
+      html += '</div>';
+      html += '<div class="row-actions" style="justify-content:flex-start;border-top:1px dashed #bae6fd;padding-top:9px;">';
+      html += '<button class="btn-xs btn-att" onclick="openAttendanceModal(null, \'' + c.id + '\')">✅ Rekod</button>';
+      html += '<button class="btn-xs btn-edit" onclick="openClassModal(\'' + c.id + '\')">✏️ Edit</button>';
+      html += '<button class="btn-xs btn-del" onclick="quickDeleteClass(\'' + c.id + '\')">🗑</button>';
+      html += '</div></div>';
+    }
+    html += '</div>';
+    gridEl.innerHTML = html;
+  }
+
+  var attClsSel = document.getElementById('attClassFilter');
+  var prevVal = attClsSel.value;
+  var optHtml = '<option value="ALL">Semua Kelas</option>';
+  for (var j = 0; j < semClasses.length; j++) {
+    var sc = semClasses[j];
+    optHtml += '<option value="' + sc.id + '">' + escapeHtml(sc.course + ' (' + sc.group + ')') + '</option>';
+  }
+  attClsSel.innerHTML = optHtml;
+  if (prevVal && optHtml.indexOf('value="' + prevVal + '"') !== -1) attClsSel.value = prevVal;
+
+  var semAtt = state.attendance.filter(function(a) { return String(a.sem) === String(state.classSem); });
+  var cBersemuka = semAtt.filter(function(a) { return a.status === 'Bersemuka'; }).length;
+  var cOnline = semAtt.filter(function(a) { return a.status === 'Online'; }).length;
+  var cBatal = semAtt.filter(function(a) { return a.status === 'Batal'; }).length;
+
+  document.getElementById('attStatsRow').innerHTML =
+    '<div class="stat-box"><div class="stat-num">' + semAtt.length + '</div><div class="stat-lbl">Jumlah Rekod</div></div>' +
+    '<div class="stat-box"><div class="stat-num" style="color:#16a34a;">' + cBersemuka + '</div><div class="stat-lbl">🏫 Bersemuka</div></div>' +
+    '<div class="stat-box"><div class="stat-num" style="color:#0284c7;">' + cOnline + '</div><div class="stat-lbl">💻 Online</div></div>' +
+    '<div class="stat-box"><div class="stat-num" style="color:#e11d48;">' + cBatal + '</div><div class="stat-lbl">⚠️ Batal / Ganti</div></div>';
+
+  var fCls = attClsSel.value;
+  var fSt = document.getElementById('attStatusFilter').value;
+  var filteredAtt = semAtt.filter(function(a) {
+    if (fCls !== 'ALL' && a.classId !== fCls) return false;
+    if (fSt !== 'ALL' && a.status !== fSt) return false;
+    return true;
+  });
+  filteredAtt.sort(function(a, b) { return (b.date || '') > (a.date || '') ? 1 : -1; });
+
+  var attEl = document.getElementById('attendanceTableContainer');
+  if (!filteredAtt.length) {
+    attEl.innerHTML = '<div style="text-align:center;color:#64748b;padding:22px;font-size:0.86rem;">Tiada rekod kehadiran bagi tapisan ini.</div>';
+    return;
+  }
+
+  var tHtml = '<table class="ev-table"><thead><tr>';
+  tHtml += '<th style="width:125px;">Tarikh</th>';
+  tHtml += '<th>Kelas / Kursus</th>';
+  tHtml += '<th style="width:130px;">Mod / Status</th>';
+  tHtml += '<th>Tarikh Ganti &amp; Justifikasi</th>';
+  tHtml += '<th style="width:120px;text-align:right;">Tindakan</th>';
+  tHtml += '</tr></thead><tbody>';
+
+  for (var k = 0; k < filteredAtt.length; k++) {
+    var a = filteredAtt[k];
+    var stCls = a.status === 'Bersemuka' ? 'st-bersemuka' : (a.status === 'Online' ? 'st-online' : 'st-batal');
+    var stLabel = a.status === 'Bersemuka' ? '🏫 Bersemuka' : (a.status === 'Online' ? '💻 Online' : '⚠️ Batal / Ganti');
+    var gantiInfo = '-';
+    if (a.status === 'Batal') {
+      gantiInfo = '<div style="color:#be123c;font-weight:700;">Ganti: ' + fmtMyDate(a.gantiDate) + ' (' + escapeHtml(a.gantiMod || 'Bersemuka') + ')</div>' +
+        '<div style="font-size:0.78rem;color:#475569;margin-top:2px;"><strong>Justifikasi:</strong> ' + escapeHtml(a.justifikasi || '-') + '</div>';
+    } else if (a.note) {
+      gantiInfo = '<span style="font-size:0.8rem;color:#64748b;">' + escapeHtml(a.note) + '</span>';
+    }
+
+    tHtml += '<tr onclick="openAttendanceModal(\'' + a.id + '\', null)">';
+    tHtml += '<td class="td-date" style="font-weight:700;color:#0369a1;">📅 ' + fmtMyDate(a.date) + '</td>';
+    tHtml += '<td><strong>' + escapeHtml(a.classLabel || '-') + '</strong>' + (a.status === 'Batal' && a.note ? '<div style="font-size:0.76rem;color:#64748b;">' + escapeHtml(a.note) + '</div>' : '') + '</td>';
+    tHtml += '<td><span class="jenis-badge ' + stCls + '">' + stLabel + '</span></td>';
+    tHtml += '<td class="td-note">' + gantiInfo + '</td>';
+    tHtml += '<td class="td-actions" onclick="event.stopPropagation()"><div class="row-actions">';
+    tHtml += '<button class="btn-xs btn-edit" onclick="openAttendanceModal(\'' + a.id + '\', null)">Edit</button>';
+    tHtml += '<button class="btn-xs btn-del" onclick="quickDeleteAttendance(\'' + a.id + '\')">🗑</button>';
+    tHtml += '</div></td></tr>';
+  }
+  tHtml += '</tbody></table>';
+  attEl.innerHTML = tHtml;
+}
+
+function openClassModal(id) {
+  var c = null;
+  if (id) {
+    for (var i = 0; i < state.classes.length; i++) if (state.classes[i].id === id) { c = state.classes[i]; break; }
+  }
+  document.getElementById('classModalTitle').textContent = c ? '✏️ Edit Kelas Mingguan' : '📚 Tambah Kelas Mingguan';
+  document.getElementById('cId').value = c ? c.id : '';
+  document.getElementById('cSem').value = c ? String(c.sem) : state.classSem;
+  document.getElementById('cDay').value = c ? c.day : 'Isnin';
+  document.getElementById('cStart').value = c ? c.start : '08:00';
+  document.getElementById('cEnd').value = c ? c.end : '10:00';
+  document.getElementById('cCourse').value = c ? c.course : '';
+  document.getElementById('cGroup').value = c ? c.group : '';
+  document.getElementById('cRoom').value = c ? (c.room || '') : '';
+  document.getElementById('btnDelCls').style.display = c ? 'inline-block' : 'none';
+  document.getElementById('classModal').classList.add('show');
+}
+
+async function submitClassForm(e) {
+  e.preventDefault();
+  var id = document.getElementById('cId').value || ('cls_' + Date.now());
+  var obj = {
+    id: id,
+    sem: document.getElementById('cSem').value,
+    day: document.getElementById('cDay').value,
+    start: document.getElementById('cStart').value,
+    end: document.getElementById('cEnd').value,
+    course: document.getElementById('cCourse').value.trim(),
+    group: document.getElementById('cGroup').value.trim(),
+    room: document.getElementById('cRoom').value.trim()
+  };
+
+  var idx = state.classes.findIndex(function(x) { return x.id === id; });
+  if (idx >= 0) state.classes[idx] = obj; else state.classes.push(obj);
+  state.classSem = obj.sem;
+  updateClassSemPills();
+  closeModal('classModal');
+  renderClassesView();
+
+  if (db) {
+    setSyncStatus('loading', 'Menyimpan...');
+    var res = await db.from('jadual_kelas').upsert({ id: id, json_data: obj, updated_at: new Date().toISOString() });
+    if (res.error) {
+      setSyncStatus('err', 'Gagal Simpan');
+      showToast('Ralat simpan kelas ke Supabase.');
+    } else {
+      await loadFromServer(false);
+      showToast('Jadual kelas mingguan disimpan kekal!');
+    }
+  }
+}
+
+async function quickDeleteClass(id) {
+  if (!confirm('Padam kelas mingguan ini?')) return;
+  state.classes = state.classes.filter(function(x) { return x.id !== id; });
+  renderClassesView();
+  if (db) {
+    setSyncStatus('loading', 'Memadam...');
+    var res = await db.from('jadual_kelas').delete().eq('id', id);
+    if (!res.error) {
+      await loadFromServer(false);
+      showToast('Kelas telah dipadam.');
+    }
+  }
+}
+
+function confirmDeleteClass() {
+  var id = document.getElementById('cId').value;
+  closeModal('classModal');
+  if (id) quickDeleteClass(id);
+}
+
+function populateAttClassDropdown(selectedId) {
+  var sem = document.getElementById('aSem').value;
+  var list = state.classes.filter(function(c) { return String(c.sem) === String(sem); });
+  var sel = document.getElementById('aClassSelect');
+  if (!list.length) {
+    sel.innerHTML = '<option value="manual">-- Tiada kelas berdaftar (Tambah kelas dahulu) --</option>';
+  } else {
+    sel.innerHTML = list.map(function(c) {
+      var lbl = c.course + ' (' + c.group + ' • ' + c.day + ' ' + c.start + ')';
+      return '<option value="' + c.id + '">' + escapeHtml(lbl) + '</option>';
+    }).join('');
+  }
+  if (selectedId) sel.value = selectedId;
+}
+
+function toggleGantiFields() {
+  var isBatal = document.getElementById('aStatus').value === 'Batal';
+  document.getElementById('gantiFieldsWrap').style.display = isBatal ? 'block' : 'none';
+  document.getElementById('aGantiDate').required = isBatal;
+  document.getElementById('aJustifikasi').required = isBatal;
+}
+
+function openAttendanceModal(attId, presetClassId) {
+  var a = null;
+  if (attId) {
+    for (var i = 0; i < state.attendance.length; i++) if (state.attendance[i].id === attId) { a = state.attendance[i]; break; }
+  }
+  document.getElementById('attModalTitle').textContent = a ? '✏️ Edit Rekod Kehadiran' : '✅ Rekod Kehadiran Pensyarah';
+  document.getElementById('aId').value = a ? a.id : '';
+  document.getElementById('aSem').value = a ? String(a.sem) : state.classSem;
+  populateAttClassDropdown(a ? a.classId : presetClassId);
+  document.getElementById('aDate').value = a ? a.date : state.simDate;
+  document.getElementById('aStatus').value = a ? a.status : 'Bersemuka';
+  document.getElementById('aGantiDate').value = a ? (a.gantiDate || '') : '';
+  document.getElementById('aGantiMod').value = a ? (a.gantiMod || 'Bersemuka') : 'Bersemuka';
+  document.getElementById('aJustifikasi').value = a ? (a.justifikasi || '') : '';
+  document.getElementById('aNote').value = a ? (a.note || '') : '';
+  document.getElementById('btnDelAtt').style.display = a ? 'inline-block' : 'none';
+  toggleGantiFields();
+  document.getElementById('attModal').classList.add('show');
+}
+
+async function submitAttendanceForm(e) {
+  e.preventDefault();
+  var sel = document.getElementById('aClassSelect');
+  if (sel.value === 'manual') {
+    showToast('Sila tambah kelas mingguan terlebih dahulu.');
+    return;
+  }
+  var id = document.getElementById('aId').value || ('att_' + Date.now());
+  var status = document.getElementById('aStatus').value;
+  var obj = {
+    id: id,
+    sem: document.getElementById('aSem').value,
+    classId: sel.value,
+    classLabel: sel.options[sel.selectedIndex].text,
+    date: document.getElementById('aDate').value,
+    status: status,
+    gantiDate: status === 'Batal' ? document.getElementById('aGantiDate').value : '',
+    gantiMod: status === 'Batal' ? document.getElementById('aGantiMod').value : '',
+    justifikasi: status === 'Batal' ? document.getElementById('aJustifikasi').value.trim() : '',
+    note: document.getElementById('aNote').value.trim()
+  };
+
+  var idx = state.attendance.findIndex(function(x) { return x.id === id; });
+  if (idx >= 0) state.attendance[idx] = obj; else state.attendance.push(obj);
+  closeModal('attModal');
+  renderClassesView();
+
+  if (db) {
+    setSyncStatus('loading', 'Menyimpan...');
+    var res = await db.from('kehadiran_kelas').upsert({ id: id, json_data: obj, updated_at: new Date().toISOString() });
+    if (res.error) {
+      setSyncStatus('err', 'Gagal Simpan');
+      showToast('Ralat simpan rekod kehadiran ke Supabase.');
+    } else {
+      await loadFromServer(false);
+      showToast('Rekod kehadiran berjaya disimpan kekal!');
+    }
+  }
+}
+
+async function quickDeleteAttendance(id) {
+  if (!confirm('Padam rekod kehadiran ini?')) return;
+  state.attendance = state.attendance.filter(function(x) { return x.id !== id; });
+  renderClassesView();
+  if (db) {
+    setSyncStatus('loading', 'Memadam...');
+    var res = await db.from('kehadiran_kelas').delete().eq('id', id);
+    if (!res.error) {
+      await loadFromServer(false);
+      showToast('Rekod kehadiran dipadam.');
+    }
+  }
+}
+
+function confirmDeleteAttendance() {
+  var id = document.getElementById('aId').value;
+  closeModal('attModal');
+  if (id) quickDeleteAttendance(id);
+}
+
+/* =========================================================
+   NAVIGATION & CALENDAR MODALS
+   ========================================================= */
+function jumpToMonth(y, m) {
+  state.calYear = y;
+  state.calMonth = m;
+  switchView('month');
+}
+
+function changeCalMonth(delta) {
+  var d = new Date(state.calYear, state.calMonth + delta, 1);
+  state.calYear = d.getFullYear();
+  state.calMonth = d.getMonth();
+  renderMonthlyCalendar();
+}
+
+function switchView(v) {
+  state.view = v;
+  document.getElementById('viewList').style.display = v === 'list' ? 'block' : 'none';
+  document.getElementById('viewMonth').style.display = v === 'month' ? 'block' : 'none';
+  document.getElementById('viewYear').style.display = v === 'year' ? 'block' : 'none';
+  document.getElementById('viewClasses').style.display = v === 'classes' ? 'block' : 'none';
+  document.getElementById('calFiltersWrap').style.display = v === 'classes' ? 'none' : 'flex';
+
+  document.getElementById('tabList').classList.toggle('active', v === 'list');
+  document.getElementById('tabMonth').classList.toggle('active', v === 'month');
+  document.getElementById('tabYear').classList.toggle('active', v === 'year');
+  document.getElementById('tabClasses').classList.toggle('active', v === 'classes');
+  renderAll();
+}
+
+function setKumpulan(k) {
+  state.kumpulan = k;
+  document.getElementById('btnKumpA').classList.toggle('active', k === 'A');
+  document.getElementById('btnKumpB').classList.toggle('active', k === 'B');
+  renderAll();
+}
+
+function setSemester(s) {
+  state.semester = s;
+  state.openMonths = {};
+  updateSemPills();
+  renderAccordionList();
+}
+
+function updateSemPills() {
+  ['1','2','3','ALL'].forEach(function(s) {
+    var el = document.getElementById('semBtn' + s);
+    if (el) el.classList.toggle('active', state.semester === s);
+  });
+}
+
+function onSimDateChange() {
+  var val = document.getElementById('simDate').value;
+  if (val) { state.simDate = val; renderAll(); }
+}
+
+function resetSimDate() {
+  state.simDate = toIso(new Date());
+  document.getElementById('simDate').value = state.simDate;
+  renderAll();
+}
+
+function findEventById(id) {
+  var all = getMergedEvents();
+  for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+  return null;
+}
+
+function openDetailModal(id) {
+  var ev = findEventById(id);
+  if (!ev) return;
+  document.getElementById('detTitle').textContent = ev.title;
+  document.getElementById('detBody').innerHTML =
+    '<p style="margin-bottom:10px;"><span class="jenis-badge cat-' + ev.cat + '">' + escapeHtml(ev.jenis) + '</span> &nbsp; <span style="font-size:0.82rem;color:#db2777;font-weight:700;">Semester ' + ev.sem + '</span></p>' +
+    '<div style="background:linear-gradient(135deg,#f0f9ff,#fdf2f8);border:2px solid #bae6fd;border-radius:14px;padding:13px;margin-bottom:12px;font-size:0.86rem;">' +
+    '<div><strong>💙 Kumpulan A (Kedah, Kelantan, Terengganu):</strong> ' + fmtRange(ev.startA, ev.endA) + '</div>' +
+    '<div style="margin-top:6px;"><strong>🩷 Kumpulan B (Negeri-negeri lain):</strong> ' + fmtRange(ev.startB || ev.startA, ev.endB || ev.endA) + '</div>' +
+    '</div>' +
+    '<div style="font-size:0.85rem;color:#475569;"><strong>Catatan:</strong> ' + escapeHtml(ev.note || 'Tiada catatan tambahan.') + '</div>';
+
+  var dt = parseIso(getEvDates(ev).start);
+  document.getElementById('detFoot').innerHTML =
+    '<button class="btn-xs btn-edit" onclick="closeModal(\'detailModal\');openFormModal(\'' + ev.id + '\')">✏️ Edit</button>' +
+    '<button class="btn-xs btn-gcal" onclick="openGcal(\'' + ev.id + '\')">+ Google Calendar</button>' +
+    '<button class="btn-xs btn-ics" onclick="downloadSingleIcs(\'' + ev.id + '\')">⬇ .ICS</button>' +
+    '<button class="btn-sm-outline" onclick="closeModal(\'detailModal\');jumpToMonth(' + dt.getFullYear() + ',' + dt.getMonth() + ')">Lihat di Kalendar</button>';
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function openDayModal(iso) {
+  var evs = getFilteredEvents(true).filter(function(ev) {
+    var d = getEvDates(ev);
+    return d.start <= iso && d.end >= iso;
+  });
+  document.getElementById('dayModalTitle').textContent = 'Aktiviti pada ' + fmtMyDate(iso);
+  var body = document.getElementById('dayModalBody');
+  if (!evs.length) {
+    body.innerHTML = '<p style="color:#64748b;font-size:0.86rem;">Tiada aktiviti dijadualkan pada tarikh ini.</p>';
+  } else {
+    body.innerHTML = evs.map(function(ev) {
+      return '<div class="mini-ev" onclick="closeModal(\'dayModal\');openDetailModal(\'' + ev.id + '\')">' +
+        '<div><span class="jenis-badge cat-' + ev.cat + '">' + escapeHtml(ev.jenis) + '</span> <strong>' + escapeHtml(ev.title) + '</strong></div>' +
+        '<span style="font-size:0.75rem;color:#db2777;font-weight:800;">Butiran →</span></div>';
+    }).join('');
+  }
+  document.getElementById('dayModal').classList.add('show');
+}
+
+function openFormModal(id) {
+  var ev = id ? findEventById(id) : null;
+  document.getElementById('formModalTitle').textContent = ev ? '✏️ Edit Aktiviti' : '✨ Tambah Aktiviti Baharu';
+  document.getElementById('fId').value = ev ? ev.id : '';
+  document.getElementById('fTitle').value = ev ? ev.title : '';
+  document.getElementById('fCat').value = ev ? ev.cat : 'peribadi';
+  document.getElementById('fJenis').value = ev ? ev.jenis : 'PERIBADI';
+  document.getElementById('fSem').value = ev ? String(ev.sem) : (state.semester === 'ALL' ? detectDefaultSemester() : state.semester);
+  document.getElementById('fUmum').value = ev ? String(!!ev.umum) : 'true';
+  document.getElementById('fStartA').value = ev ? ev.startA : state.simDate;
+  document.getElementById('fEndA').value = ev ? ev.endA : state.simDate;
+  var same = !ev || (ev.startA === (ev.startB || ev.startA) && ev.endA === (ev.endB || ev.endA));
+  document.getElementById('fSameDate').checked = same;
+  document.getElementById('fStartB').value = ev ? (ev.startB || ev.startA) : state.simDate;
+  document.getElementById('fEndB').value = ev ? (ev.endB || ev.endA) : state.simDate;
+  document.getElementById('fNote').value = ev ? (ev.note || '') : '';
+  document.getElementById('btnDeleteEv').style.display = ev ? 'inline-block' : 'none';
+  toggleDateB();
+  document.getElementById('formModal').classList.add('show');
+}
+
+function toggleDateB() {
+  var same = document.getElementById('fSameDate').checked;
+  document.getElementById('dateBWrap').style.display = same ? 'none' : 'grid';
+}
+
+async function submitEventForm(e) {
+  e.preventDefault();
+  var id = document.getElementById('fId').value || ('custom_' + Date.now());
+  var same = document.getElementById('fSameDate').checked;
+  var sA = document.getElementById('fStartA').value;
+  var eA = document.getElementById('fEndA').value || sA;
+  var obj = {
+    id: id,
+    title: document.getElementById('fTitle').value.trim(),
+    jenis: document.getElementById('fJenis').value.trim() || 'PERIBADI',
+    cat: document.getElementById('fCat').value,
+    sem: document.getElementById('fSem').value,
+    umum: document.getElementById('fUmum').value === 'true',
+    startA: sA,
+    endA: eA < sA ? sA : eA,
+    startB: same ? sA : (document.getElementById('fStartB').value || sA),
+    endB: same ? (eA < sA ? sA : eA) : (document.getElementById('fEndB').value || eA),
+    note: document.getElementById('fNote').value.trim()
+  };
+
+  state.overrides[id] = obj;
+  state.openMonths[obj.startA.slice(0, 7)] = true;
+  closeModal('formModal');
+  renderAll();
+
+  if (db) {
+    setSyncStatus('loading', 'Menyimpan...');
+    var res = await db.from('perubahan_kalendar').upsert({
+      id: id, action: 'UPSERT', json_data: obj, updated_at: new Date().toISOString()
+    });
+    if (res.error) {
+      setSyncStatus('err', 'Gagal Simpan');
+      showToast('Ralat semasa menyimpan ke Supabase.');
+    } else {
+      await loadFromServer(false);
+      showToast('Aktiviti berjaya disimpan kekal ke Supabase!');
+    }
+  }
+}
+
+async function confirmDeleteEvent() {
+  var id = document.getElementById('fId').value;
+  if (!id || !confirm('Adakah anda pasti mahu memadam aktiviti ini?')) return;
+  state.overrides[id] = { id: id, _deleted: true };
+  closeModal('formModal');
+  renderAll();
+
+  if (db) {
+    setSyncStatus('loading', 'Memadam...');
+    var res = await db.from('perubahan_kalendar').upsert({
+      id: id, action: 'DELETE', json_data: null, updated_at: new Date().toISOString()
+    });
+    if (!res.error) {
+      await loadFromServer(false);
+      showToast('Aktiviti telah dipadam.');
+    }
+  }
+}
+
+function openGcal(id) {
+  var ev = findEventById(id);
+  if (!ev) return;
+  var d = getEvDates(ev);
+  var s = d.start.replace(/-/g, '');
+  var endDt = parseIso(d.end);
+  endDt.setDate(endDt.getDate() + 1);
+  var e = toIso(endDt).replace(/-/g, '');
+  var url = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' +
+    encodeURIComponent('[' + ev.jenis + '] ' + ev.title) +
+    '&dates=' + s + '/' + e +
+    '&details=' + encodeURIComponent((ev.note || '') + ' (Kalendar Akademik IPGM 2026/2027 - Kumpulan ' + state.kumpulan + ')');
+  window.open(url, '_blank');
+}
+
+function buildIcs(events) {
+  var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IPGM//Kalendar Akademik 2026-2027//MS'];
+  for (var i = 0; i < events.length; i++) {
+    var ev = events[i];
+    var d = getEvDates(ev);
+    var s = d.start.replace(/-/g, '');
+    var endDt = parseIso(d.end);
+    endDt.setDate(endDt.getDate() + 1);
+    var e = toIso(endDt).replace(/-/g, '');
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:' + ev.id + '@ipgm.edu.my');
+    lines.push('DTSTART;VALUE=DATE:' + s);
+    lines.push('DTEND;VALUE=DATE:' + e);
+    lines.push('SUMMARY:[' + ev.jenis + '] ' + ev.title);
+    lines.push('DESCRIPTION:' + (ev.note || 'Kalendar Akademik IPGM 2026/2027'));
+    lines.push('END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+
+function triggerDownload(filename, content) {
+  var blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function downloadSingleIcs(id) {
+  var ev = findEventById(id);
+  if (ev) triggerDownload(ev.id + '.ics', buildIcs([ev]));
+}
+
+function exportAllIcs() {
+  var evs = getFilteredEvents(false);
+  triggerDownload('Kalendar_IPGM_2026_2027_Kump' + state.kumpulan + '.ics', buildIcs(evs));
+  showToast('Fail .ICS (' + evs.length + ' aktiviti) berjaya dimuat turun.');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+function escapeHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function() { t.classList.remove('show'); }, 3200);
+}
+
+window.onload = initApp;
+</script>
+</body>
+</html>
